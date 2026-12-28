@@ -6,11 +6,11 @@
     "configurations": [
         {
             "name": "Python: Module",
-            "type": "python",
+            "type": "debugpy",
             "request": "launch",
             "module": "clang_html",
             "justMyCode": true,
-            "args": [".\\examples\\sample.log", "-d", "http://releases.llvm.org/14.0.0/tools/clang/tools/extra/docs/clang-tidy/checks/list.html"]
+            "args": [".\\examples\\sample.log"]
         }
     ]
 }

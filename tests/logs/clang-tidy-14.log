@@ -1,0 +1,40 @@
+C:\demo\src\a.cpp:2:55: warning: statement should be inside braces [hicpp-braces-around-statements]
+template <typename T> T biggest(T a, T b) { if (a > b) return a; return b; }
+                                                      ^
+                                                       {
+C:\demo\src\a.cpp:4:7: warning: unused variable 'unused' [clang-diagnostic-unused-variable]
+  int unused = 7;
+      ^
+C:\demo\src\a.cpp:4:16: warning: 7 is a magic number; consider replacing it with a named constant [readability-magic-numbers]
+  int unused = 7;
+               ^
+C:\demo\src\a.cpp:5:12: warning: use nullptr [hicpp-use-nullptr,modernize-use-nullptr]
+  if (w == 0) return 0;
+           ^
+           nullptr
+C:\demo\src\a.cpp:5:14: warning: statement should be inside braces [hicpp-braces-around-statements]
+  if (w == 0) return 0;
+             ^
+              {
+C:\demo\src\a.cpp:8:26: warning: 10 is a magic number; consider replacing it with a named constant [readability-magic-numbers]
+  bool both = w->size_ < 10 && w->size_ > 2;
+                         ^
+C:\demo\src\b.cpp:4:19: warning: statement should be inside braces [hicpp-braces-around-statements]
+  if (w.size_ > 3) *p = w.size_;
+                  ^
+                   {
+C:\demo\src\b.cpp:4:23: warning: Dereference of null pointer (loaded from variable 'p') [clang-analyzer-core.NullDereference]
+  if (w.size_ > 3) *p = w.size_;
+                    ~ ^
+C:\demo\src\b.cpp:3:3: note: 'p' initialized to a null pointer value
+  int *p = nullptr;
+  ^~~~~~
+C:\demo\src\b.cpp:4:7: note: Assuming field 'size_' is > 3
+  if (w.size_ > 3) *p = w.size_;
+      ^~~~~~~~~~~
+C:\demo\src\b.cpp:4:3: note: Taking true branch
+  if (w.size_ > 3) *p = w.size_;
+  ^
+C:\demo\src\b.cpp:4:23: note: Dereference of null pointer (loaded from variable 'p')
+  if (w.size_ > 3) *p = w.size_;
+                    ~ ^

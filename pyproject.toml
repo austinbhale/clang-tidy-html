@@ -1,6 +1,33 @@
 [build-system]
-requires = [
-    "setuptools>=42",
-    "wheel"
-]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "clang-html"
+version = "2.0.0"
+description = "Turns a clang-tidy log into a single, self-contained HTML report."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Austin Hale", email = "haleau@gmail.com" }]
+keywords = ["clang", "clang-tidy", "html"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent"]
+requires-python = ">=3.9"
+
+[project.urls]
+Homepage = "https://github.com/austinbhale/clang-tidy-html"
+
+[project.scripts]
+clang-tidy-html = "clang_html.clang_visualizer:main"
+
+[dependency-groups]
+test = ["pytest", "clang-tidy"]
+browser = ["pytest", "playwright"]
+lint = ["ruff"]
+
+[tool.setuptools]
+packages = ["clang_html"]
+package-data = { clang_html = ["report.html"] }
+
+[tool.ruff]
+line-length = 120
