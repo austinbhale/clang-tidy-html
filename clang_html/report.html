@@ -19,41 +19,43 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; display: grid; grid-template-columns: 22rem minmax(0, 1fr);
+  margin: 0; display: grid; grid-template-columns: 24rem minmax(0, 1fr);
   background: var(--page); color: var(--text); font: 15px/1.5 system-ui, sans-serif;
 }
-body.wide { display: block; }
-body.wide #sidebar { display: none; }
+body.closed { display: block; }
+body.closed #sidebar { display: none; }
 a { color: var(--link); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-.skip { position: absolute; left: -999rem; z-index: 2; padding: .5rem 1rem; background: var(--card); }
+.skip { position: absolute; left: -999rem; z-index: 3; padding: .5rem 1rem; background: var(--card); }
 .skip:focus { left: 0; }
 
 #sidebar {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1rem;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 0 1rem 1rem;
   background: var(--card); border-right: 1px solid var(--line);
 }
-h1 { margin: 0; font-size: 1.25rem; }
-#sidebar p { margin: .25rem 0 1rem; color: var(--soft); }
-nav ul { margin: 0 0 1rem; padding: 0; list-style: none; }
-nav a {
-  display: flex; justify-content: space-between; gap: .75rem; padding: .35rem .6rem;
-  border-left: 4px solid transparent; border-radius: 4px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+#sidebar header {
+  position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem;
+  padding: .75rem 0; background: var(--card);
 }
-nav a:hover { background: var(--hover); }
-nav a[aria-current="true"] { background: var(--hover); font-weight: 600; }
-nav a[data-mark="warning"] { border-color: var(--yellow); }
-nav a[data-mark="danger"] { border-color: var(--red); }
-nav a[data-mark="warning"] .count::before { content: "warning "; color: var(--yellow); }
-nav a[data-mark="danger"] .count::before { content: "danger "; color: var(--red); }
+h1 { margin: 0; font-size: 1.25rem; }
+#sidebar p { flex-basis: 100%; margin: 0; color: var(--soft); }
+nav ul { margin: 0 0 1rem; padding: 0; list-style: none; }
+nav li { display: flex; }
+nav a {
+  flex: 1; display: flex; justify-content: space-between; gap: .75rem; padding: .35rem .6rem;
+  border-radius: 4px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+}
+nav a:first-child { margin-left: 2rem; }
+nav a:hover, nav a[aria-current="true"] { background: var(--hover); }
+nav a[aria-current="true"] { border-left: 4px solid var(--link); padding-left: calc(.6rem - 4px); }
 .count { color: var(--soft); white-space: nowrap; }
 
-main { padding: 0 1.5rem 3rem; }
+main { padding: 0 1rem 3rem; }
 .bar {
-  position: sticky; top: 0; z-index: 1; margin: 0 -1.5rem 1rem; padding: .75rem 1.5rem;
+  position: sticky; top: 0; z-index: 1; margin: 0 -1rem 1rem; padding: .75rem 1rem;
   background: var(--page); border-bottom: 1px solid var(--line);
 }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-height: 2rem; }
 .row + .row { margin-top: .5rem; }
 h2 { flex: 1; margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
 button, input {
@@ -61,10 +63,10 @@ button, input {
   background: var(--card); color: inherit; font: inherit;
 }
 button { cursor: pointer; }
+.icon { flex: none; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; color: var(--soft); font-size: 1.2rem; }
+.icon svg { display: block; margin: auto; }
 button:hover { background: var(--hover); }
-button[aria-pressed="true"] { color: var(--card); }
-button[aria-pressed="true"][value="warning"] { background: var(--yellow); }
-button[aria-pressed="true"][value="danger"] { background: var(--red); }
+button[aria-pressed="true"] { color: var(--link); }
 #filter { flex: 1; min-width: 12rem; }
 #shown { color: var(--soft); }
 
@@ -95,49 +97,48 @@ article pre { border-top: 1px solid var(--line); }
 .c1 { color: var(--red); } .c2 { color: var(--green); } .c3 { color: var(--yellow); }
 .c4 { color: var(--blue); } .c5 { color: var(--magenta); } .c6 { color: var(--cyan); }
 
-@media (max-width: 50rem) {
+@media (max-width: 56rem) {
   body { display: block; }
   #sidebar { position: static; height: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
-  main { padding: 0 .75rem 2rem; }
-  .bar { margin: 0 -.75rem .75rem; padding: .5rem .75rem; }
+  body.open #sidebar { position: fixed; inset: 0; z-index: 2; max-height: none; border: 0; }
+  body.closed #sidebar { display: block; }
+  body.closed nav { display: none; }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the warnings</a>
+<a class="skip" href="#main">Skip to the results</a>
 <div id="sidebar">
 <header>
+<button type="button" id="toggle" class="icon" aria-label="Checks" title="Show or hide the checks" hidden>
+<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+</button>
 <h1>clang-tidy report</h1>
 <p>$summary</p>
 </header>
 <nav aria-label="Checks">
 <ul>
-<li><a href="#all">All warnings <span class="count">$total</span></a></li>
+<li><a href="#all" title="Show the results of every check">All results <span class="count">$total</span></a></li>
 $checks
-<li><a href="#log">Original log</a></li>
+<li><a href="#log" title="Show the log that this report was made from">Original log</a></li>
 </ul>
-<button type="button" id="clear" hidden>Clear all marks</button>
+<button type="button" id="clear" hidden>Clear stars</button>
 </nav>
 </div>
 <main id="main">
 <div class="bar" id="bar" hidden>
 <div class="row">
-<button type="button" id="toggle">Hide checks</button>
-<h2 id="title">All warnings</h2>
-<a id="docs" href="$docs" target="_blank" rel="noreferrer">List of all checks</a>
+<h2 id="title">All results</h2>
+<a id="docs" href="$docs" target="_blank" rel="noreferrer"
+  title="Open the documentation of all checks in a new tab" aria-label="List of all checks (new tab)">List of all checks</a>
 </div>
 <div class="row" id="tools">
 <input type="search" id="filter" aria-label="Filter" placeholder="Filter by file, message or check" autocomplete="off">
 <span id="shown" role="status"></span>
-<div id="marks" role="group" aria-label="Mark this check">
-Mark as
-<button type="button" value="warning">Warning</button>
-<button type="button" value="danger">Danger</button>
-</div>
 </div>
 </div>
 $diagnostics
-<p id="none" hidden>No warnings to show. The original log has everything that was read.</p>
+<p id="none" hidden>No results to show. The original log has everything that was read.</p>
 <section id="log">
 <h2>Original log</h2>
 <pre id="log-text" tabindex="0">$log</pre>
@@ -151,7 +152,7 @@ if (embedded) document.head.append(Object.assign(document.createElement("base"),
 const find = (selector) => document.querySelector(selector);
 const filter = find("#filter");
 const docs = find("#docs");
-const allChecks = { href: docs.href, text: docs.textContent };
+const listOfChecks = docs.href;
 const links = [...document.querySelectorAll("nav a")].map((element) => ({
   element,
   hash: element.hash,
@@ -161,25 +162,25 @@ const links = [...document.querySelectorAll("nav a")].map((element) => ({
 }));
 const all = links[0];
 const log = links[links.length - 1];
+const checks = links.slice(1, -1);
 const articles = [...document.querySelectorAll("article")].map((element) => ({
   element,
   checks: element.dataset.checks.split(" "),
   text: element.querySelector("header").textContent.toLowerCase(),
-  counted: element.matches(".error, .warning"),
 }));
 let current = all;
 
-// Marks are saved under the address of this report, so they never show up in another one.
+// Stars are saved under the address of this report, so they never show up in another one.
 const storageKey = "clang-html:" + location.pathname;
-let marks = new Map();
+let stars = new Set();
 try {
-  marks = new Map(JSON.parse(localStorage.getItem(storageKey)));
+  stars = new Set(JSON.parse(localStorage.getItem(storageKey)));
 } catch {
-  // Storage can be blocked. Marks then last until the page is closed.
+  // Storage can be blocked. Stars then last until the page is closed.
 }
-function saveMarks() {
+function saveStars() {
   try {
-    if (!embedded) localStorage.setItem(storageKey, JSON.stringify([...marks])); // embedded reports share one address
+    if (!embedded) localStorage.setItem(storageKey, JSON.stringify([...stars])); // embedded reports share one address
   } catch {
     // See above.
   }
@@ -199,50 +200,78 @@ function show() {
     article.element.hidden = hidden;
     visible += !hidden;
     if (!matches) continue;
-    // A note adds 0, which keeps its check in the list.
-    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + article.counted);
+    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + 1);
   }
   const countOf = (link) => (counts.get(link.name) || 0).toLocaleString("en");
   for (const link of links) {
     link.element.setAttribute("aria-current", link === current);
-    link.element.dataset.mark = marks.get(link.name) || "";
     if (link.count) link.count.textContent = countOf(link);
-    link.element.parentElement.hidden = words[0] && link !== current && link.element.dataset.docs !== undefined && !counts.has(link.name);
   }
+  for (const check of checks) {
+    const starred = stars.has(check.name);
+    check.star.textContent = starred ? "★" : "☆";
+    check.star.setAttribute("aria-pressed", starred);
+    const results = countOf(check) === "1" ? "1 result" : countOf(check) + " results";
+    check.element.setAttribute("aria-label", check.name + " " + results);
+    check.element.parentElement.hidden = words[0] && check !== current && !counts.has(check.name);
+  }
+  find("#clear").hidden = !checks.some((check) => stars.has(check.name));
   find("#title").textContent = current.name;
   find("#log").hidden = current !== log;
   find("#none").hidden = current === log || visible > 0;
   find("#tools").hidden = current === log;
   find("#shown").textContent = "Showing " + countOf(current) + " of " + current.total;
-  find("#marks").hidden = !isCheck;
-  for (const button of document.querySelectorAll("#marks button")) {
-    button.setAttribute("aria-pressed", marks.get(current.name) === button.value);
-  }
-  docs.href = isCheck ? current.element.dataset.docs : allChecks.href;
-  docs.textContent = isCheck ? "Documentation" : allChecks.text;
+  docs.href = isCheck ? current.element.dataset.docs : listOfChecks;
+  docs.textContent = isCheck ? "Documentation" : "List of all checks";
+  docs.title = "Open the documentation of " + (isCheck ? current.name : "all checks") + " in a new tab";
+  docs.setAttribute("aria-label", docs.textContent + (isCheck ? " of " + current.name : "") + " (new tab)");
   docs.hidden = isCheck && !current.element.dataset.docs;
 }
+
+for (const check of checks) {
+  check.star = document.createElement("button");
+  check.star.className = "icon";
+  check.star.title = "Star " + check.name;
+  check.star.setAttribute("aria-label", check.star.title);
+  check.star.addEventListener("click", () => {
+    if (!stars.delete(check.name)) stars.add(check.name);
+    saveStars();
+  });
+  check.element.before(check.star);
+}
+find("#clear").addEventListener("click", () => {
+  stars.clear();
+  saveStars();
+});
+
+// The menu button is part of the list of checks, and moves to the bar while the list is closed.
+const toggle = find("#toggle");
+const narrow = matchMedia("(max-width: 56rem)");
+function setOpen(open) {
+  document.body.className = open ? "open" : "closed";
+  find(open ? "#sidebar header" : "#bar .row").prepend(toggle);
+  toggle.setAttribute("aria-expanded", open);
+  const covers = open && narrow.matches; // on a small screen, the list opens over the results
+  find("main").inert = covers;
+  find("#toggle path").setAttribute("d", covers ? "M4 4 16 16M16 4 4 16" : "M2 5h16M2 10h16M2 15h16");
+}
+toggle.addEventListener("click", () => {
+  setOpen(document.body.className === "closed");
+  toggle.focus();
+});
+addEventListener("click", ({ target }) => {
+  if (narrow.matches && target.closest('a[href^="#"]')) setOpen(false);
+});
+narrow.addEventListener("change", () => setOpen(!narrow.matches));
 
 filter.addEventListener("input", show);
 addEventListener("hashchange", () => {
   show();
   find("main").scrollIntoView();
 });
-find("#marks").addEventListener("click", ({ target }) => {
-  if (!target.value) return;
-  if (marks.get(current.name) === target.value) marks.delete(current.name);
-  else marks.set(current.name, target.value);
-  saveMarks();
-});
-find("#clear").addEventListener("click", () => {
-  marks.clear();
-  saveMarks();
-});
-find("#toggle").addEventListener("click", ({ target }) => {
-  target.textContent = document.body.classList.toggle("wide") ? "Show checks" : "Hide checks";
-});
 find("#log h2").hidden = true;
-find("#bar").hidden = find("#clear").hidden = false;
+find("#bar").hidden = toggle.hidden = false;
+setOpen(!narrow.matches);
 show();
 </script>
 </body>

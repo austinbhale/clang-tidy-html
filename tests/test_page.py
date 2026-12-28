@@ -60,12 +60,19 @@ def warnings(page):
     return page.locator("article:visible")
 
 
-def test_opens_on_all_warnings(open_report):
+def star(page, name):
+    return page.get_by_role("button", name=f"Star {name}")
+
+
+def starred(page):
+    return page.get_by_role("button", pressed=True)
+
+
+def test_opens_on_all_results(open_report):
     page = open_report()
     expect(warnings(page)).to_have_count(12)
     expect(page.get_by_role("status")).to_have_text("Showing 12 of 12")
     expect(page.locator("#log-text")).to_be_hidden()
-    expect(page.get_by_role("group", name="Mark this check")).to_be_hidden()
     expect(page.get_by_role("link", name="List of all checks")).to_have_attribute(
         "href", "https://clang.llvm.org/extra/clang-tidy/checks/list.html"
     )
@@ -82,6 +89,20 @@ def test_choosing_a_check(open_report):
     )
     page.go_back()
     expect(warnings(page)).to_have_count(12)
+
+
+def test_links_describe_the_current_view(open_report):
+    page = open_report()
+    documentation = page.locator("#docs")
+    expect(documentation).to_have_accessible_name("List of all checks (new tab)")
+    expect(documentation).to_have_attribute("title", "Open the documentation of all checks in a new tab")
+    check = page.get_by_role("navigation").get_by_role("link", name="readability-magic-numbers")
+    expect(check).to_have_accessible_name("readability-magic-numbers 3 results")
+    check.click()
+    expect(documentation).to_have_accessible_name("Documentation of readability-magic-numbers (new tab)")
+    expect(documentation).to_have_attribute("title", "Open the documentation of readability-magic-numbers in a new tab")
+    page.get_by_role("searchbox").fill("widget.h")
+    expect(check).to_have_accessible_name("readability-magic-numbers 1 result")
 
 
 def test_check_without_documentation(open_report):
@@ -107,7 +128,7 @@ def test_checks_named_like_the_other_views(open_report):
     expect(warnings(page)).to_contain_text("a.cpp:2:1")
     choose(page, "Original log")
     expect(page.locator("#log-text")).to_be_visible()
-    choose(page, "All warnings 2")
+    choose(page, "All results 2")
     expect(warnings(page)).to_have_count(2)
 
 
@@ -132,7 +153,7 @@ def test_bar_does_not_cover_the_start(open_report, anchor, start, width):
 
 def test_skipping_the_checks_keeps_the_view(open_report):
     page = open_report(anchor="#check-modernize-use-nullptr")
-    page.get_by_role("link", name="Skip to the warnings").press("Enter")
+    page.get_by_role("link", name="Skip to the results").press("Enter")
     expect(page).to_have_url(page.url.partition("#")[0] + "#main")
     expect(warnings(page)).to_have_count(1)
 
@@ -143,56 +164,63 @@ def test_filter(open_report):
     box.fill("WIDGET.h")
     expect(warnings(page)).to_have_count(3)
     expect(page.get_by_role("status")).to_have_text("Showing 3 of 12")
-    expect(page.get_by_role("navigation").get_by_role("listitem")).to_have_text(
+    expect(page.get_by_role("navigation").get_by_role("link")).to_have_text(
         [
-            "All warnings 3",
+            "All results 3",
             "cppcoreguidelines-avoid-magic-numbers 1",
             "readability-magic-numbers 1",
             "google-explicit-constructor 1",
             "readability-make-member-function-const 1",
             "Original log",
-        ],
-        use_inner_text=True,
+        ]
     )
     choose(page, "readability-magic-numbers 1")
     expect(page.get_by_role("status")).to_have_text("Showing 1 of 3")
     box.fill("constant a.cpp:8")
     expect(warnings(page)).to_contain_text("10 is a magic number")
     box.fill("no such text")
-    expect(page.get_by_text("No warnings to show")).to_be_visible()
+    expect(page.get_by_text("No results to show")).to_be_visible()
     box.fill("")
     expect(warnings(page)).to_have_count(3)
 
 
-def test_filter_keeps_checks_that_only_have_notes(open_report):
+def test_notes_count_as_results(open_report):
     page = open_report("a.cpp:1:1: note: x [misc-x]\nb.cpp:1:1: note: y [misc-y]\n")
     page.get_by_role("searchbox").fill("a.cpp")
     expect(page.get_by_role("navigation").get_by_role("link")).to_have_text(
-        ["All warnings 0", "misc-x 0", "Original log"]
+        ["All results 1", "misc-x 1", "Original log"]
     )
 
 
-def test_marks_are_kept_for_this_report_only(open_report):
-    page = open_report(anchor="#check-modernize-use-nullptr")
-    danger, warning = (page.get_by_role("button", name=name, exact=True) for name in ("Danger", "Warning"))
-    warning.click()
-    danger.click()
+def test_stars_are_kept_for_this_report_only(open_report):
+    page = open_report()
+    clear = page.get_by_role("button", name="Clear stars")
+    expect(clear).to_be_hidden()
+    star(page, "modernize-use-nullptr").click()
     page.reload()
-    expect(danger).to_have_attribute("aria-pressed", "true")
-    expect(warning).to_have_attribute("aria-pressed", "false")
-    marked = page.locator("nav [data-mark=danger]")
-    expect(marked).to_have_count(1)
-    expect(marked).to_contain_text("modernize-use-nullptr")
+    expect(starred(page)).to_have_count(1)
+    expect(star(page, "modernize-use-nullptr")).to_have_attribute("aria-pressed", "true")
 
     other = open_report(name="other.html")
-    expect(other.locator("nav [data-mark=danger]")).to_have_count(0)
+    expect(starred(other)).to_have_count(0)
 
-    danger.click()
-    expect(marked).to_have_count(0)
-    danger.click()
-    page.get_by_role("button", name="Clear all marks").click()
+    star(page, "modernize-use-nullptr").click()
+    expect(starred(page)).to_have_count(0)
+    star(page, "modernize-use-nullptr").click()
+    clear.click()
+    expect(clear).to_be_hidden()
     page.reload()
-    expect(marked).to_have_count(0)
+    expect(starred(page)).to_have_count(0)
+
+
+def test_choosing_and_starring_do_not_move_the_list(open_report):
+    page = open_report()
+    link = page.get_by_role("navigation").get_by_role("link", name="readability-make-member-function-const")
+    before = link.bounding_box()
+    link.click()
+    star(page, "readability-make-member-function-const").click()
+    expect(starred(page)).to_have_count(1)
+    assert link.bounding_box() == before
 
 
 def test_works_where_storage_is_blocked(browser):
@@ -201,9 +229,8 @@ def test_works_where_storage_is_blocked(browser):
         page.evaluate("localStorage")
     choose(page, "modernize-use-nullptr 1")
     expect(warnings(page)).to_have_count(1)
-    danger = page.get_by_role("button", name="Danger")
-    danger.click()
-    expect(danger).to_have_attribute("aria-pressed", "true")
+    star(page, "modernize-use-nullptr").click()
+    expect(starred(page)).to_have_count(1)
     page.close()
 
 
@@ -230,26 +257,47 @@ def test_check_links_work_in_an_embedded_preview(browser):
     page.close()
 
 
-def test_marks_in_an_embedded_preview_are_not_kept(browser):
-    """Every embedded report has the same address, so saved marks would show up in all of them."""
+def test_stars_in_an_embedded_preview_are_not_kept(browser):
+    """Every embedded report has the same address, so saved stars would show up in all of them."""
     page = serve(browser, f'<iframe srcdoc="{escape(render(parse(LOG), LOG))}" width="1000" height="600"></iframe>')
     report = page.frame_locator("iframe")
-    choose(report, "modernize-use-nullptr 1")
-    report.get_by_role("button", name="Danger").click()
-    marked = report.locator("nav [data-mark=danger]")
-    expect(marked).to_have_count(1)
+    star(report, "modernize-use-nullptr").click()
+    expect(starred(report)).to_have_count(1)
     page.reload()
     expect(warnings(report)).to_have_count(12)
-    expect(marked).to_have_count(0)
+    expect(starred(report)).to_have_count(0)
     page.close()
 
 
 def test_hiding_the_checks(open_report):
     page = open_report()
-    page.get_by_role("button", name="Hide checks").click()
-    expect(page.get_by_role("navigation")).to_be_hidden()
-    page.get_by_role("button", name="Show checks").click()
-    expect(page.get_by_role("navigation")).to_be_visible()
+    toggle, checks = page.get_by_role("button", name="Checks", exact=True), page.get_by_role("navigation")
+    toggle.press("Enter")
+    expect(checks).to_be_hidden()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    page.keyboard.press("Enter")
+    expect(checks).to_be_visible()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+
+
+def test_checks_open_over_the_page_on_a_phone(open_report):
+    page = open_report(viewport={"width": 390, "height": 844})
+    toggle, checks = page.get_by_role("button", name="Checks", exact=True), page.get_by_role("navigation")
+    expect(checks).to_be_hidden()
+    expect(page.get_by_text("12 warnings from 8 checks")).to_be_in_viewport()
+    toggle.click()
+    expect(checks).to_be_in_viewport()
+    page.get_by_role("searchbox").focus()
+    expect(page.get_by_role("searchbox")).not_to_be_focused()  # it is behind the list
+    assert page.evaluate("document.querySelector('#sidebar').scrollWidth") == 390
+    choose(page, "All results 12")
+    expect(checks).to_be_hidden()
+    toggle.click()
+    choose(page, "modernize-use-nullptr 1")
+    expect(checks).to_be_hidden()
+    expect(warnings(page)).to_have_count(1)
+    page.set_viewport_size({"width": 1280, "height": 800})
+    expect(checks).to_be_visible()
 
 
 def test_log_cannot_run_scripts(open_report):
@@ -276,6 +324,6 @@ def test_readable_without_javascript(open_report):
 
 def test_log_without_warnings(open_report):
     page = open_report("make: Nothing to be done for 'all'.\n")
-    expect(page.get_by_text("No warnings to show")).to_be_visible()
+    expect(page.get_by_text("No results to show")).to_be_visible()
     choose(page, "Original log")
     expect(page.locator("#log-text")).to_contain_text("Nothing to be done")

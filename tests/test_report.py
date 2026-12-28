@@ -106,11 +106,12 @@ NOTE = "a.cpp:3:1: note: z [altera-z]\n"
     [
         ("", "0 warnings"),
         (WARNING, "1 warning from 1 check"),
-        (WARNING + ERROR + NOTE, "1 error and 1 warning from 3 checks"),
-        (ERROR * 3 + WARNING * 2, "1 error and 1 warning from 3 checks (5 in the log, repeats merged)"),
+        (WARNING + ERROR, "1 error and 1 warning from 3 checks"),
+        (WARNING + ERROR + NOTE, "1 error, 1 warning and 1 note from 4 checks"),
+        (ERROR * 3 + WARNING * 2, "1 error and 1 warning from 3 checks, plus 3 repeats"),
         ("".join(f"{n}{WARNING}" for n in range(1200)), "1,200 warnings from 1 check"),
     ],
-    ids=["none", "one", "errors", "repeats", "thousands"],
+    ids=["none", "one", "errors", "notes", "repeats", "thousands"],
 )
 def test_summary(log, text):
     assert summary(parse(log)) == text
@@ -120,7 +121,7 @@ def test_every_check_is_listed_with_its_count():
     page = Page(saved("clang-tidy-23.log"))
     assert page.tags.count("article") == 12
     assert " ".join(page.text["ul"].split()) == (
-        "All warnings 12 "
+        "All results 12 "
         "cppcoreguidelines-avoid-magic-numbers 4 "
         "readability-braces-around-statements 3 "
         "readability-magic-numbers 3 "
@@ -138,13 +139,19 @@ def test_ids_are_unique():
     assert len(ids) == len(set(ids))
 
 
+def test_every_link_says_what_it_does():
+    skip, *links = re.findall("<a [^>]*>", saved("clang-tidy-23.log"))
+    assert 'class="skip"' in skip  # this one is only shown to the keyboard
+    assert [link for link in links if ' title="' not in link] == []
+
+
 def test_checks_with_errors_are_listed_first():
     log = WARNING + WARNING.replace("a.cpp", "b.cpp") + ERROR + NOTE
     names = Page(render(parse(log), log)).text["ul"].split()
     assert names == [
         "All",
-        "warnings",
-        "3",
+        "results",
+        "4",
         "misc-y",
         "1",
         "misc-z",
@@ -152,7 +159,7 @@ def test_checks_with_errors_are_listed_first():
         "misc-x",
         "2",
         "altera-z",
-        "0",
+        "1",
         "Original",
         "log",
     ]

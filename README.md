@@ -20,10 +20,10 @@ In the report you can:
 
 - choose a check to see its warnings and open its documentation
 - filter by file, message or check
-- mark checks as "Warning" or "Danger" (your browser remembers the marks for each report)
+- star the checks you want to come back to (your browser remembers the stars for each report)
 - read the original log
 
-It works with the output of `clang-tidy`, `run-clang-tidy` and Visual Studio, and with compiler warnings and custom checks. A warning that appears several times, such as one in a shared header, is listed once with a count.
+It works with the output of `clang-tidy`, `run-clang-tidy` and Visual Studio, and with compiler warnings and custom checks. A warning that clang-tidy prints several times, such as one in a shared header, is listed once. The summary counts the others as repeats.
 
 ## Options
 
@@ -44,7 +44,7 @@ The exit code is 0 when the report was written, 1 when a file could not be read 
 ```
 >>> from clang_html import clang_tidy_visualizer
 >>> clang_tidy_visualizer("tidy.log", "clang.html")
-'10 warnings from 7 checks'
+'1 error and 5 warnings from 6 checks, plus 2 repeats'
 ```
 
 ## Installing clang-tidy
@@ -58,7 +58,7 @@ Use `sudo apt install clang-tidy` on Debian and Ubuntu, or `python -m pip instal
 - **`clang-tidy-checks.py` is no longer written.** Run `clang-tidy "-checks=*" --list-checks` for the list in your version.
 - **Nothing is downloaded.** `-d` only changes where the documentation links point.
 - **Exit codes changed.** Unreadable files give 1 and mistakes in the options give 2. `--help` gives 0.
-- **Marks made in a 1.x report do not carry over.**
+- **Stars replace the "Warning" and "Danger" marks.** Marks made in a 1.x report do not carry over.
 
 ## Development
 

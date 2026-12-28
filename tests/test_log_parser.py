@@ -22,13 +22,12 @@ def saved(name):
         (
             "examples/sample.log",
             {
-                "llvm-include-order": 1,
-                "readability-inconsistent-declaration-parameter-name": 1,
-                "android-cloexec-fopen": 2,
-                "hicpp-braces-around-statements": 2,
-                "clang-analyzer-security.insecureAPI.strcpy": 1,
-                "readability-braces-around-statements": 2,
-                "google-readability-braces-around-statements": 1,
+                "clang-diagnostic-unused-variable": 1,
+                "readability-braces-around-statements": 1,
+                "google-explicit-constructor": 1,
+                "readability-make-member-function-const": 1,
+                "modernize-use-nullptr": 1,
+                "clang-analyzer-core.CallAndMessage": 1,
             },
         ),
         (

@@ -19,41 +19,43 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; display: grid; grid-template-columns: 22rem minmax(0, 1fr);
+  margin: 0; display: grid; grid-template-columns: 24rem minmax(0, 1fr);
   background: var(--page); color: var(--text); font: 15px/1.5 system-ui, sans-serif;
 }
-body.wide { display: block; }
-body.wide #sidebar { display: none; }
+body.closed { display: block; }
+body.closed #sidebar { display: none; }
 a { color: var(--link); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
-.skip { position: absolute; left: -999rem; z-index: 2; padding: .5rem 1rem; background: var(--card); }
+.skip { position: absolute; left: -999rem; z-index: 3; padding: .5rem 1rem; background: var(--card); }
 .skip:focus { left: 0; }
 
 #sidebar {
-  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1rem;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 0 1rem 1rem;
   background: var(--card); border-right: 1px solid var(--line);
 }
-h1 { margin: 0; font-size: 1.25rem; }
-#sidebar p { margin: .25rem 0 1rem; color: var(--soft); }
-nav ul { margin: 0 0 1rem; padding: 0; list-style: none; }
-nav a {
-  display: flex; justify-content: space-between; gap: .75rem; padding: .35rem .6rem;
-  border-left: 4px solid transparent; border-radius: 4px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+#sidebar header {
+  position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem;
+  padding: .75rem 0; background: var(--card);
 }
-nav a:hover { background: var(--hover); }
-nav a[aria-current="true"] { background: var(--hover); font-weight: 600; }
-nav a[data-mark="warning"] { border-color: var(--yellow); }
-nav a[data-mark="danger"] { border-color: var(--red); }
-nav a[data-mark="warning"] .count::before { content: "warning "; color: var(--yellow); }
-nav a[data-mark="danger"] .count::before { content: "danger "; color: var(--red); }
+h1 { margin: 0; font-size: 1.25rem; }
+#sidebar p { flex-basis: 100%; margin: 0; color: var(--soft); }
+nav ul { margin: 0 0 1rem; padding: 0; list-style: none; }
+nav li { display: flex; }
+nav a {
+  flex: 1; display: flex; justify-content: space-between; gap: .75rem; padding: .35rem .6rem;
+  border-radius: 4px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+}
+nav a:first-child { margin-left: 2rem; }
+nav a:hover, nav a[aria-current="true"] { background: var(--hover); }
+nav a[aria-current="true"] { border-left: 4px solid var(--link); padding-left: calc(.6rem - 4px); }
 .count { color: var(--soft); white-space: nowrap; }
 
-main { padding: 0 1.5rem 3rem; }
+main { padding: 0 1rem 3rem; }
 .bar {
-  position: sticky; top: 0; z-index: 1; margin: 0 -1.5rem 1rem; padding: .75rem 1.5rem;
+  position: sticky; top: 0; z-index: 1; margin: 0 -1rem 1rem; padding: .75rem 1rem;
   background: var(--page); border-bottom: 1px solid var(--line);
 }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-height: 2rem; }
 .row + .row { margin-top: .5rem; }
 h2 { flex: 1; margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
 button, input {
@@ -61,10 +63,10 @@ button, input {
   background: var(--card); color: inherit; font: inherit;
 }
 button { cursor: pointer; }
+.icon { flex: none; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; color: var(--soft); font-size: 1.2rem; }
+.icon svg { display: block; margin: auto; }
 button:hover { background: var(--hover); }
-button[aria-pressed="true"] { color: var(--card); }
-button[aria-pressed="true"][value="warning"] { background: var(--yellow); }
-button[aria-pressed="true"][value="danger"] { background: var(--red); }
+button[aria-pressed="true"] { color: var(--link); }
 #filter { flex: 1; min-width: 12rem; }
 #shown { color: var(--soft); }
 
@@ -95,188 +97,164 @@ article pre { border-top: 1px solid var(--line); }
 .c1 { color: var(--red); } .c2 { color: var(--green); } .c3 { color: var(--yellow); }
 .c4 { color: var(--blue); } .c5 { color: var(--magenta); } .c6 { color: var(--cyan); }
 
-@media (max-width: 50rem) {
+@media (max-width: 56rem) {
   body { display: block; }
   #sidebar { position: static; height: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
-  main { padding: 0 .75rem 2rem; }
-  .bar { margin: 0 -.75rem .75rem; padding: .5rem .75rem; }
+  body.open #sidebar { position: fixed; inset: 0; z-index: 2; max-height: none; border: 0; }
+  body.closed #sidebar { display: block; }
+  body.closed nav { display: none; }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the warnings</a>
+<a class="skip" href="#main">Skip to the results</a>
 <div id="sidebar">
 <header>
+<button type="button" id="toggle" class="icon" aria-label="Checks" title="Show or hide the checks" hidden>
+<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+</button>
 <h1>clang-tidy report</h1>
-<p>10 warnings from 7 checks</p>
+<p>1 error and 5 warnings from 6 checks, plus 2 repeats</p>
 </header>
 <nav aria-label="Checks">
 <ul>
-<li><a href="#all">All warnings <span class="count">10</span></a></li>
-<li><a href="#check-android-cloexec-fopen" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/android/cloexec-fopen.html">android-cloexec-fopen <span class="count">2</span></a></li>
-<li><a href="#check-hicpp-braces-around-statements" data-docs="https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/clang-tidy/checks/hicpp/braces-around-statements.html">hicpp-braces-around-statements <span class="count">2</span></a></li>
-<li><a href="#check-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/braces-around-statements.html">readability-braces-around-statements <span class="count">2</span></a></li>
-<li><a href="#check-clang-analyzer-security.insecureAPI.strcpy" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/security.insecureAPI.strcpy.html">clang-analyzer-security.insecureAPI.strcpy <span class="count">1</span></a></li>
-<li><a href="#check-google-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/google/readability-braces-around-statements.html">google-readability-braces-around-statements <span class="count">1</span></a></li>
-<li><a href="#check-llvm-include-order" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/llvm/include-order.html">llvm-include-order <span class="count">1</span></a></li>
-<li><a href="#check-readability-inconsistent-declaration-parameter-name" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/inconsistent-declaration-parameter-name.html">readability-inconsistent-declaration-parameter-name <span class="count">1</span></a></li>
-<li><a href="#log">Original log</a></li>
+<li><a href="#all" title="Show the results of every check">All results <span class="count">6</span></a></li>
+<li><a href="#check-clang-analyzer-core.CallAndMessage" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.CallAndMessage.html" title="Show only clang-analyzer-core.CallAndMessage" aria-label="clang-analyzer-core.CallAndMessage 1 result">clang-analyzer-core.CallAndMessage <span class="count">1</span></a></li>
+<li><a href="#check-clang-diagnostic-unused-variable" data-docs="https://clang.llvm.org/docs/DiagnosticsReference.html#wunused-variable" title="Show only clang-diagnostic-unused-variable" aria-label="clang-diagnostic-unused-variable 1 result">clang-diagnostic-unused-variable <span class="count">1</span></a></li>
+<li><a href="#check-google-explicit-constructor" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/google/explicit-constructor.html" title="Show only google-explicit-constructor" aria-label="google-explicit-constructor 1 result">google-explicit-constructor <span class="count">1</span></a></li>
+<li><a href="#check-modernize-use-nullptr" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-nullptr.html" title="Show only modernize-use-nullptr" aria-label="modernize-use-nullptr 1 result">modernize-use-nullptr <span class="count">1</span></a></li>
+<li><a href="#check-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/braces-around-statements.html" title="Show only readability-braces-around-statements" aria-label="readability-braces-around-statements 1 result">readability-braces-around-statements <span class="count">1</span></a></li>
+<li><a href="#check-readability-make-member-function-const" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/make-member-function-const.html" title="Show only readability-make-member-function-const" aria-label="readability-make-member-function-const 1 result">readability-make-member-function-const <span class="count">1</span></a></li>
+<li><a href="#log" title="Show the log that this report was made from">Original log</a></li>
 </ul>
-<button type="button" id="clear" hidden>Clear all marks</button>
+<button type="button" id="clear" hidden>Clear stars</button>
 </nav>
 </div>
 <main id="main">
 <div class="bar" id="bar" hidden>
 <div class="row">
-<button type="button" id="toggle">Hide checks</button>
-<h2 id="title">All warnings</h2>
-<a id="docs" href="https://clang.llvm.org/extra/clang-tidy/checks/list.html" target="_blank" rel="noreferrer">List of all checks</a>
+<h2 id="title">All results</h2>
+<a id="docs" href="https://clang.llvm.org/extra/clang-tidy/checks/list.html" target="_blank" rel="noreferrer"
+  title="Open the documentation of all checks in a new tab" aria-label="List of all checks (new tab)">List of all checks</a>
 </div>
 <div class="row" id="tools">
 <input type="search" id="filter" aria-label="Filter" placeholder="Filter by file, message or check" autocomplete="off">
 <span id="shown" role="status"></span>
-<div id="marks" role="group" aria-label="Mark this check">
-Mark as
-<button type="button" value="warning">Warning</button>
-<button type="button" value="danger">Danger</button>
 </div>
 </div>
-</div>
-<article class="warning" data-checks="llvm-include-order"><noscript><span id="check-llvm-include-order"></span></noscript>
-<header><h3><span class="severity">warning</span> #includes are not sorted properly</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:6:1</b></p>
-<p><a href="#check-llvm-include-order">llvm-include-order</a></p></header>
-<pre tabindex="0">#include &lt;stdio.h&gt;
-^        ~~~~~~~~~
-         &lt;stddef.h&gt;</pre>
-</article>
-<article class="warning" data-checks="readability-inconsistent-declaration-parameter-name"><noscript><span id="check-readability-inconsistent-declaration-parameter-name"></span></noscript>
-<header><h3><span class="severity">warning</span> function &#x27;read_log&#x27; has a definition with different parameter names</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:27:6</b></p>
-<p><a href="#check-readability-inconsistent-declaration-parameter-name">readability-inconsistent-declaration-parameter-name</a></p></header>
-<pre tabindex="0">void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^                                                     ~~~~~
-                                                           log_line
-<b>/home/ahale/clangtidy_generator/clang_visualizer.c:1105:6: note: </b>the definition seen here
-void read_log(FILE *log, node_t *head, node_t **next, char log_line[])
-     ^
-<b>/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: note: </b>differing parameters are named here: (&#x27;line&#x27;), in definition: (&#x27;log_line&#x27;)
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^</pre>
-</article>
-<article class="warning" data-checks="android-cloexec-fopen"><noscript><span id="check-android-cloexec-fopen"></span></noscript>
-<header><h3><span class="severity">warning</span> use &#x27;fopen&#x27; mode &#x27;e&#x27; to set O_CLOEXEC</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1061:32</b></p>
-<p><a href="#check-android-cloexec-fopen">android-cloexec-fopen</a></p></header>
-<pre tabindex="0">        html = fopen(&quot;clangtidy.html&quot;,&quot;w&quot;);
-                                      ^~~~
-                                      &quot;we&quot;</pre>
-</article>
-<article class="warning" data-checks="android-cloexec-fopen">
-<header><h3><span class="severity">warning</span> use &#x27;fopen&#x27; mode &#x27;e&#x27; to set O_CLOEXEC</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1062:23</b></p>
-<p><a href="#check-android-cloexec-fopen">android-cloexec-fopen</a></p></header>
-<pre tabindex="0">        log = fopen(argv[1], &quot;r&quot;);
-                             ^~~~
-                             &quot;re&quot;</pre>
-</article>
-<article class="warning" data-checks="hicpp-braces-around-statements"><noscript><span id="check-hicpp-braces-around-statements"></span></noscript>
-<header><h3><span class="severity">warning</span> statement should be inside braces</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1094:45</b></p>
-<p><a href="#check-hicpp-braces-around-statements">hicpp-braces-around-statements</a></p></header>
-<pre tabindex="0">        for (int idx=0; idx &lt; used_checks_amt; idx++)
-                                                   ^
-                                                    {</pre>
-</article>
-<article class="warning" data-checks="hicpp-braces-around-statements">
-<header><h3><span class="severity">warning</span> statement should be inside braces</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1114:42</b></p>
-<p><a href="#check-hicpp-braces-around-statements">hicpp-braces-around-statements</a></p></header>
-<pre tabindex="0">                        if (strstr(log_line,checks_list[idx]))
-                                                              ^
-                                                               {</pre>
-</article>
-<article class="warning" data-checks="clang-analyzer-security.insecureAPI.strcpy"><noscript><span id="check-clang-analyzer-security.insecureAPI.strcpy"></span></noscript>
-<header><h3><span class="severity">warning</span> Call to function &#x27;strcpy&#x27; is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as &#x27;strlcpy&#x27;. CWE-119</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1133:4</b></p>
-<p><a href="#check-clang-analyzer-security.insecureAPI.strcpy">clang-analyzer-security.insecureAPI.strcpy</a></p></header>
-<pre tabindex="0">                        strcpy(used_checks_list[new_checks_idx].name, checks_list[used_idx]);
-                        ^
-<b>/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: note: </b>Call to function &#x27;strcpy&#x27; is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as &#x27;strlcpy&#x27;. CWE-119</pre>
+<article class="warning" data-checks="clang-diagnostic-unused-variable"><noscript><span id="check-clang-diagnostic-unused-variable"></span></noscript>
+<header><h3><span class="severity">warning</span> unused variable &#x27;discount&#x27;</h3>
+<p>/tmp/shop/src/<b>cart.cpp:4:7</b></p>
+<p><a href="#check-clang-diagnostic-unused-variable" title="Show only clang-diagnostic-unused-variable">clang-diagnostic-unused-variable</a></p></header>
+<pre tabindex="0">    4 |   int discount = 5;
+      |       ^~~~~~~~</pre>
 </article>
 <article class="warning" data-checks="readability-braces-around-statements"><noscript><span id="check-readability-braces-around-statements"></span></noscript>
 <header><h3><span class="severity">warning</span> statement should be inside braces</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1145:31</b></p>
-<p><a href="#check-readability-braces-around-statements">readability-braces-around-statements</a></p></header>
-<pre tabindex="0">        if (used_checks_list == NULL)
-                                     ^
-                                      {</pre>
+<p>/tmp/shop/src/<b>cart.cpp:6:34</b></p>
+<p><a href="#check-readability-braces-around-statements" title="Show only readability-braces-around-statements">readability-braces-around-statements</a></p></header>
+<pre tabindex="0">    6 |   for (int i = 0; i &lt; count; ++i)
+      |                                  ^
+      |                                   {
+    7 |     sum += items[i].price();
+      |</pre>
 </article>
-<article class="warning" data-checks="readability-braces-around-statements">
-<header><h3><span class="severity">warning</span> statement should be inside braces</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1155:25</b></p>
-<p><a href="#check-readability-braces-around-statements">readability-braces-around-statements</a></p></header>
-<pre tabindex="0">                if (check_details &gt; 3)
-                                      ^
-                                       {</pre>
+<article class="warning" data-checks="google-explicit-constructor"><noscript><span id="check-google-explicit-constructor"></span></noscript>
+<header><h3><span class="severity">warning</span> single-argument constructors must be marked explicit to avoid unintentional implicit conversions</h3>
+<p>/tmp/shop/src/<b>item.h:5:3</b></p>
+<p><a href="#check-google-explicit-constructor" title="Show only google-explicit-constructor">google-explicit-constructor</a> <span>seen 2 times</span></p></header>
+<pre tabindex="0">    5 |   Item(int price) : price_(price) {}
+      |   ^
+      |   explicit</pre>
 </article>
-<article class="warning" data-checks="google-readability-braces-around-statements"><noscript><span id="check-google-readability-braces-around-statements"></span></noscript>
-<header><h3><span class="severity">warning</span> statement should be inside braces</h3>
-<p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1231:53</b></p>
-<p><a href="#check-google-readability-braces-around-statements">google-readability-braces-around-statements</a></p></header>
-<pre tabindex="0">        for (struct node *ptr = head; ptr; ptr = ptr-&gt;next)
-                                                           ^
-                                                            {</pre>
+<article class="warning" data-checks="readability-make-member-function-const"><noscript><span id="check-readability-make-member-function-const"></span></noscript>
+<header><h3><span class="severity">warning</span> method &#x27;price&#x27; can be made const</h3>
+<p>/tmp/shop/src/<b>item.h:6:7</b></p>
+<p><a href="#check-readability-make-member-function-const" title="Show only readability-make-member-function-const">readability-make-member-function-const</a> <span>seen 2 times</span></p></header>
+<pre tabindex="0">    6 |   int price() { return price_; }
+      |       ^
+      |               const</pre>
 </article>
-<p id="none" hidden>No warnings to show. The original log has everything that was read.</p>
+<article class="warning" data-checks="modernize-use-nullptr"><noscript><span id="check-modernize-use-nullptr"></span></noscript>
+<header><h3><span class="severity">warning</span> use nullptr</h3>
+<p>/tmp/shop/src/<b>orders.cpp:4:17</b></p>
+<p><a href="#check-modernize-use-nullptr" title="Show only modernize-use-nullptr">modernize-use-nullptr</a></p></header>
+<pre tabindex="0">    4 |   Item *first = 0;
+      |                 ^
+      |                 nullptr</pre>
+</article>
+<article class="error" data-checks="clang-analyzer-core.CallAndMessage"><noscript><span id="check-clang-analyzer-core.CallAndMessage"></span></noscript>
+<header><h3><span class="severity">error</span> Called C++ object pointer is null</h3>
+<p>/tmp/shop/src/<b>orders.cpp:8:10</b></p>
+<p><a href="#check-clang-analyzer-core.CallAndMessage" title="Show only clang-analyzer-core.CallAndMessage">clang-analyzer-core.CallAndMessage</a></p></header>
+<pre tabindex="0">    8 |   return first-&gt;price();
+      |          ^~~~~
+<b>/tmp/shop/src/orders.cpp:4:3: note: </b>&#x27;first&#x27; initialized to a null pointer value
+    4 |   Item *first = 0;
+      |   ^~~~~~~~~~~
+<b>/tmp/shop/src/orders.cpp:5:7: note: </b>Assuming &#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~~~~~
+<b>/tmp/shop/src/orders.cpp:5:7: note: </b>&#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~
+<b>/tmp/shop/src/orders.cpp:5:3: note: </b>Taking false branch
+    5 |   if (count &gt; 0) {
+      |   ^
+<b>/tmp/shop/src/orders.cpp:8:10: note: </b>Called C++ object pointer is null
+    8 |   return first-&gt;price();
+      |          ^~~~~</pre>
+</article>
+<p id="none" hidden>No results to show. The original log has everything that was read.</p>
 <section id="log">
 <h2>Original log</h2>
-<pre id="log-text" tabindex="0">/home/ahale/clangtidy_generator/clang_visualizer.c:6:1: warning: #includes are not sorted properly [llvm-include-order]
-#include &lt;stdio.h&gt;
-^        ~~~~~~~~~
-         &lt;stddef.h&gt;
-/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: warning: function &#x27;read_log&#x27; has a definition with different parameter names [readability-inconsistent-declaration-parameter-name]
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^                                                     ~~~~~
-                                                           log_line
-/home/ahale/clangtidy_generator/clang_visualizer.c:1105:6: note: the definition seen here
-void read_log(FILE *log, node_t *head, node_t **next, char log_line[])
-     ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: note: differing parameters are named here: (&#x27;line&#x27;), in definition: (&#x27;log_line&#x27;)
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:1061:32: warning: use &#x27;fopen&#x27; mode &#x27;e&#x27; to set O_CLOEXEC [android-cloexec-fopen]
-        html = fopen(&quot;clangtidy.html&quot;,&quot;w&quot;);
-                                      ^~~~
-                                      &quot;we&quot;
-/home/ahale/clangtidy_generator/clang_visualizer.c:1062:23: warning: use &#x27;fopen&#x27; mode &#x27;e&#x27; to set O_CLOEXEC [android-cloexec-fopen]
-        log = fopen(argv[1], &quot;r&quot;); 
-                             ^~~~
-                             &quot;re&quot;
-/home/ahale/clangtidy_generator/clang_visualizer.c:1094:45: warning: statement should be inside braces [hicpp-braces-around-statements]
-        for (int idx=0; idx &lt; used_checks_amt; idx++)
-                                                   ^
-                                                    {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1114:42: warning: statement should be inside braces [hicpp-braces-around-statements]
-                        if (strstr(log_line,checks_list[idx])) 
-                                                              ^
-                                                               {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: warning: Call to function &#x27;strcpy&#x27; is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as &#x27;strlcpy&#x27;. CWE-119 [clang-analyzer-security.insecureAPI.strcpy]
-                        strcpy(used_checks_list[new_checks_idx].name, checks_list[used_idx]);
-                        ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: note: Call to function &#x27;strcpy&#x27; is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as &#x27;strlcpy&#x27;. CWE-119
-/home/ahale/clangtidy_generator/clang_visualizer.c:1145:31: warning: statement should be inside braces [readability-braces-around-statements]
-        if (used_checks_list == NULL) 
-                                     ^
-                                      {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1155:25: warning: statement should be inside braces [readability-braces-around-statements]
-                if (check_details &gt; 3)
-                                      ^
-                                       {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1231:53: warning: statement should be inside braces [google-readability-braces-around-statements]
-        for (struct node *ptr = head; ptr; ptr = ptr-&gt;next)
-                                                           ^
-                                                            {
+<pre id="log-text" tabindex="0">/tmp/shop/src/cart.cpp:4:7: warning: unused variable &#x27;discount&#x27; [clang-diagnostic-unused-variable]
+    4 |   int discount = 5;
+      |       ^~~~~~~~
+/tmp/shop/src/cart.cpp:6:34: warning: statement should be inside braces [readability-braces-around-statements]
+    6 |   for (int i = 0; i &lt; count; ++i)
+      |                                  ^
+      |                                   {
+    7 |     sum += items[i].price();
+      |                             
+/tmp/shop/src/item.h:5:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    5 |   Item(int price) : price_(price) {}
+      |   ^
+      |   explicit 
+/tmp/shop/src/item.h:6:7: warning: method &#x27;price&#x27; can be made const [readability-make-member-function-const]
+    6 |   int price() { return price_; }
+      |       ^
+      |               const
+/tmp/shop/src/item.h:5:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    5 |   Item(int price) : price_(price) {}
+      |   ^
+      |   explicit 
+/tmp/shop/src/item.h:6:7: warning: method &#x27;price&#x27; can be made const [readability-make-member-function-const]
+    6 |   int price() { return price_; }
+      |       ^
+      |               const
+/tmp/shop/src/orders.cpp:4:17: warning: use nullptr [modernize-use-nullptr]
+    4 |   Item *first = 0;
+      |                 ^
+      |                 nullptr
+/tmp/shop/src/orders.cpp:8:10: error: Called C++ object pointer is null [clang-analyzer-core.CallAndMessage,-warnings-as-errors]
+    8 |   return first-&gt;price();
+      |          ^~~~~
+/tmp/shop/src/orders.cpp:4:3: note: &#x27;first&#x27; initialized to a null pointer value
+    4 |   Item *first = 0;
+      |   ^~~~~~~~~~~
+/tmp/shop/src/orders.cpp:5:7: note: Assuming &#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~~~~~
+/tmp/shop/src/orders.cpp:5:7: note: &#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~
+/tmp/shop/src/orders.cpp:5:3: note: Taking false branch
+    5 |   if (count &gt; 0) {
+      |   ^
+/tmp/shop/src/orders.cpp:8:10: note: Called C++ object pointer is null
+    8 |   return first-&gt;price();
+      |          ^~~~~
 </pre>
 </section>
 </main>
@@ -288,7 +266,7 @@ if (embedded) document.head.append(Object.assign(document.createElement("base"),
 const find = (selector) => document.querySelector(selector);
 const filter = find("#filter");
 const docs = find("#docs");
-const allChecks = { href: docs.href, text: docs.textContent };
+const listOfChecks = docs.href;
 const links = [...document.querySelectorAll("nav a")].map((element) => ({
   element,
   hash: element.hash,
@@ -298,25 +276,25 @@ const links = [...document.querySelectorAll("nav a")].map((element) => ({
 }));
 const all = links[0];
 const log = links[links.length - 1];
+const checks = links.slice(1, -1);
 const articles = [...document.querySelectorAll("article")].map((element) => ({
   element,
   checks: element.dataset.checks.split(" "),
   text: element.querySelector("header").textContent.toLowerCase(),
-  counted: element.matches(".error, .warning"),
 }));
 let current = all;
 
-// Marks are saved under the address of this report, so they never show up in another one.
+// Stars are saved under the address of this report, so they never show up in another one.
 const storageKey = "clang-html:" + location.pathname;
-let marks = new Map();
+let stars = new Set();
 try {
-  marks = new Map(JSON.parse(localStorage.getItem(storageKey)));
+  stars = new Set(JSON.parse(localStorage.getItem(storageKey)));
 } catch {
-  // Storage can be blocked. Marks then last until the page is closed.
+  // Storage can be blocked. Stars then last until the page is closed.
 }
-function saveMarks() {
+function saveStars() {
   try {
-    if (!embedded) localStorage.setItem(storageKey, JSON.stringify([...marks])); // embedded reports share one address
+    if (!embedded) localStorage.setItem(storageKey, JSON.stringify([...stars])); // embedded reports share one address
   } catch {
     // See above.
   }
@@ -336,50 +314,78 @@ function show() {
     article.element.hidden = hidden;
     visible += !hidden;
     if (!matches) continue;
-    // A note adds 0, which keeps its check in the list.
-    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + article.counted);
+    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + 1);
   }
   const countOf = (link) => (counts.get(link.name) || 0).toLocaleString("en");
   for (const link of links) {
     link.element.setAttribute("aria-current", link === current);
-    link.element.dataset.mark = marks.get(link.name) || "";
     if (link.count) link.count.textContent = countOf(link);
-    link.element.parentElement.hidden = words[0] && link !== current && link.element.dataset.docs !== undefined && !counts.has(link.name);
   }
+  for (const check of checks) {
+    const starred = stars.has(check.name);
+    check.star.textContent = starred ? "★" : "☆";
+    check.star.setAttribute("aria-pressed", starred);
+    const results = countOf(check) === "1" ? "1 result" : countOf(check) + " results";
+    check.element.setAttribute("aria-label", check.name + " " + results);
+    check.element.parentElement.hidden = words[0] && check !== current && !counts.has(check.name);
+  }
+  find("#clear").hidden = !checks.some((check) => stars.has(check.name));
   find("#title").textContent = current.name;
   find("#log").hidden = current !== log;
   find("#none").hidden = current === log || visible > 0;
   find("#tools").hidden = current === log;
   find("#shown").textContent = "Showing " + countOf(current) + " of " + current.total;
-  find("#marks").hidden = !isCheck;
-  for (const button of document.querySelectorAll("#marks button")) {
-    button.setAttribute("aria-pressed", marks.get(current.name) === button.value);
-  }
-  docs.href = isCheck ? current.element.dataset.docs : allChecks.href;
-  docs.textContent = isCheck ? "Documentation" : allChecks.text;
+  docs.href = isCheck ? current.element.dataset.docs : listOfChecks;
+  docs.textContent = isCheck ? "Documentation" : "List of all checks";
+  docs.title = "Open the documentation of " + (isCheck ? current.name : "all checks") + " in a new tab";
+  docs.setAttribute("aria-label", docs.textContent + (isCheck ? " of " + current.name : "") + " (new tab)");
   docs.hidden = isCheck && !current.element.dataset.docs;
 }
+
+for (const check of checks) {
+  check.star = document.createElement("button");
+  check.star.className = "icon";
+  check.star.title = "Star " + check.name;
+  check.star.setAttribute("aria-label", check.star.title);
+  check.star.addEventListener("click", () => {
+    if (!stars.delete(check.name)) stars.add(check.name);
+    saveStars();
+  });
+  check.element.before(check.star);
+}
+find("#clear").addEventListener("click", () => {
+  stars.clear();
+  saveStars();
+});
+
+// The menu button is part of the list of checks, and moves to the bar while the list is closed.
+const toggle = find("#toggle");
+const narrow = matchMedia("(max-width: 56rem)");
+function setOpen(open) {
+  document.body.className = open ? "open" : "closed";
+  find(open ? "#sidebar header" : "#bar .row").prepend(toggle);
+  toggle.setAttribute("aria-expanded", open);
+  const covers = open && narrow.matches; // on a small screen, the list opens over the results
+  find("main").inert = covers;
+  find("#toggle path").setAttribute("d", covers ? "M4 4 16 16M16 4 4 16" : "M2 5h16M2 10h16M2 15h16");
+}
+toggle.addEventListener("click", () => {
+  setOpen(document.body.className === "closed");
+  toggle.focus();
+});
+addEventListener("click", ({ target }) => {
+  if (narrow.matches && target.closest('a[href^="#"]')) setOpen(false);
+});
+narrow.addEventListener("change", () => setOpen(!narrow.matches));
 
 filter.addEventListener("input", show);
 addEventListener("hashchange", () => {
   show();
   find("main").scrollIntoView();
 });
-find("#marks").addEventListener("click", ({ target }) => {
-  if (!target.value) return;
-  if (marks.get(current.name) === target.value) marks.delete(current.name);
-  else marks.set(current.name, target.value);
-  saveMarks();
-});
-find("#clear").addEventListener("click", () => {
-  marks.clear();
-  saveMarks();
-});
-find("#toggle").addEventListener("click", ({ target }) => {
-  target.textContent = document.body.classList.toggle("wide") ? "Show checks" : "Hide checks";
-});
 find("#log h2").hidden = true;
-find("#bar").hidden = find("#clear").hidden = false;
+find("#bar").hidden = toggle.hidden = false;
+setOpen(!narrow.matches);
 show();
 </script>
 </body>

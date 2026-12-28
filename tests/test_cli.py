@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 SAMPLE = (Path(__file__).parent.parent / "examples" / "sample.log").read_bytes()
+SUMMARY = "1 error and 5 warnings from 6 checks, plus 2 repeats"
 WARNING = "a.cpp:1:1: warning: don’t use naïve casts [misc-x]\r\n"
 
 
@@ -27,17 +28,17 @@ def files(folder):
 def test_writes_the_report_and_nothing_else(run, tmp_path):
     result = run("tidy.log")
     assert (result.returncode, result.stdout) == (0, b"")
-    assert result.stderr.decode().strip() == "Wrote clang.html: 10 warnings from 7 checks"
+    assert result.stderr.decode().strip() == f"Wrote clang.html: {SUMMARY}"
     assert files(tmp_path) == ["clang.html", "tidy.log"]
-    assert (tmp_path / "clang.html").read_text("utf-8").count("<article ") == 10
+    assert (tmp_path / "clang.html").read_text("utf-8").count("<article ") == 6
 
 
 def test_reads_standard_input_and_writes_standard_output(run, tmp_path):
     result = run("-", "-o", "-", stdin=SAMPLE)
     assert result.returncode == 0
-    assert result.stderr.decode().strip() == "10 warnings from 7 checks"
+    assert result.stderr.decode().strip() == SUMMARY
     assert result.stdout.startswith(b"<!doctype html>")
-    assert result.stdout.count(b"<article ") == 10
+    assert result.stdout.count(b"<article ") == 6
     assert files(tmp_path) == ["tidy.log"]
 
 
@@ -48,10 +49,10 @@ def test_python_function_writes_the_same_report(run, tmp_path):
     summary = clang_tidy_visualizer(
         tmp_path / "tidy.log", tmp_path / "function.html", "https://example.com/14.0.0/checks/list.html"
     )
-    assert summary == "10 warnings from 7 checks"
+    assert summary == SUMMARY
     report = (tmp_path / "function.html").read_text("utf-8")
     assert report == (tmp_path / "command.html").read_text("utf-8")
-    assert "https://example.com/14.0.0/checks/llvm-include-order.html" in report
+    assert "https://example.com/14.0.0/checks/modernize-use-nullptr.html" in report
 
 
 @pytest.mark.parametrize(

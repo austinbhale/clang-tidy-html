@@ -65,31 +65,30 @@ def ansi_to_html(text: str) -> str:
 
 
 def summary(diagnostics: list[Diagnostic]) -> str:
-    counted = without_notes(diagnostics)
-    severities = Counter(one.severity for one in counted)
-    text = " and ".join(plural(severities[name], name) for name in ("error", "warning") if severities[name])
-    if not text:
+    if not diagnostics:
         return "0 warnings"
-    text += f" from {plural(len({check for one in counted for check in one.checks}), 'check')}"
-    in_log = sum(one.repeats for one in counted)
-    return text if in_log == len(counted) else f"{text} ({in_log:,} in the log, repeats merged)"
+    severities = Counter(one.severity for one in diagnostics)
+    kinds = [plural(severities[name], name) for name in ("error", "warning", "remark", "note") if severities[name]]
+    text = " and ".join(", ".join(kinds).rsplit(", ", 1))
+    text += f" from {plural(len({check for one in diagnostics for check in one.checks}), 'check')}"
+    repeats = sum(one.repeats - 1 for one in diagnostics)
+    return text + (f", plus {plural(repeats, 'repeat')}" if repeats else "")
 
 
 def render(diagnostics: list[Diagnostic], log: str, docs_url: str | None = None) -> str:
-    counted = without_notes(diagnostics)
-    counts = Counter(check for one in counted for check in one.checks)
-    errors = Counter(check for one in counted if one.severity == "error" for check in one.checks)
-    checks = {check for one in diagnostics for check in one.checks}
+    counts = Counter(check for one in diagnostics for check in one.checks)
+    errors = Counter(check for one in diagnostics if one.severity == "error" for check in one.checks)
     first = {check: one for one in reversed(diagnostics) for check in one.checks}
     page = Template(files(__package__).joinpath("report.html").read_text("utf-8"))
     return page.substitute(
         summary=summary(diagnostics),
-        total=f"{len(counted):,}",
+        total=f"{len(diagnostics):,}",
         docs=escape(docs_url or CHECKS_URL),
         checks="\n".join(
-            f'<li><a href="#{anchor(check)}" data-docs="{escape(docs_link(check, docs_url) or "")}">'
+            f'<li><a href="#{anchor(check)}" data-docs="{escape(docs_link(check, docs_url) or "")}"'
+            f' title="Show only {escape(check)}" aria-label="{escape(check)} {plural(counts[check], "result")}">'
             f'{escape(check)} <span class="count">{counts[check]:,}</span></a></li>'
-            for check in sorted(checks, key=lambda check: (-errors[check], -counts[check], check))
+            for check in sorted(counts, key=lambda check: (-errors[check], -counts[check], check))
         ),
         diagnostics="\n".join(render_diagnostic(one, first) for one in diagnostics),
         log=ansi_to_html(log),
@@ -98,7 +97,9 @@ def render(diagnostics: list[Diagnostic], log: str, docs_url: str | None = None)
 
 def render_diagnostic(one: Diagnostic, first: dict[str, Diagnostic]) -> str:
     file_start = max(one.path.rfind("/"), one.path.rfind("\\")) + 1
-    checks = " ".join(f'<a href="#{anchor(check)}">{escape(check)}</a>' for check in one.checks)
+    checks = " ".join(
+        f'<a href="#{anchor(check)}" title="Show only {escape(check)}">{escape(check)}</a>' for check in one.checks
+    )
     # Where scripts are blocked, as in Jenkins, the link of a check goes to its first warning.
     first_of = "".join(f'<span id="check-{escape(check)}"></span>' for check in one.checks if first[check] is one)
     targets = f"<noscript>{first_of}</noscript>" if first_of else ""
@@ -110,10 +111,6 @@ def render_diagnostic(one: Diagnostic, first: dict[str, Diagnostic]) -> str:
         f"<p>{escape(one.path[:file_start])}<b>{escape(one.path[file_start:] + one.position)}</b></p>\n"
         f"<p>{checks}{repeats}</p></header>\n" + (f'<pre tabindex="0">{code}</pre>\n' if code else "") + "</article>"
     )
-
-
-def without_notes(diagnostics: list[Diagnostic]) -> list[Diagnostic]:
-    return [one for one in diagnostics if one.severity in ("error", "warning")]
 
 
 def anchor(check: str) -> str:
