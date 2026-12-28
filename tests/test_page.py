@@ -85,17 +85,30 @@ def test_choosing_a_check(open_report):
 
 
 def test_check_without_documentation(open_report):
-    page = open_report("a.cpp:1:1: warning: x [company-style]\n", anchor="#company-style")
+    page = open_report("a.cpp:1:1: warning: x [company-style]\n", anchor="#check-company-style")
     expect(page.get_by_role("heading", level=2)).to_have_text("company-style")
     expect(page.locator("#docs")).to_be_hidden()
 
 
 def test_address_opens_a_check_with_symbols_in_its_name(open_report):
     log = "a.cpp:1:1: warning: x [clang-diagnostic-#warnings]\na.cpp:2:1: warning: y [clang-diagnostic-c++17-extensions]\n"
-    page = open_report(log, anchor="#clang-diagnostic-%23warnings")
+    page = open_report(log, anchor="#check-clang-diagnostic-%23warnings")
     expect(warnings(page)).to_contain_text("a.cpp:1:1")
     choose(page, "clang-diagnostic-c++17-extensions")
     expect(warnings(page)).to_contain_text("a.cpp:2:1")
+
+
+def test_checks_named_like_the_other_views(open_report):
+    page = open_report("a.cpp:1:1: warning: x [all]\na.cpp:2:1: warning: y [log]\n")
+    choose(page, "all 1")
+    expect(warnings(page)).to_have_count(1)
+    expect(warnings(page)).to_contain_text("a.cpp:1:1")
+    choose(page, "log 1")
+    expect(warnings(page)).to_contain_text("a.cpp:2:1")
+    choose(page, "Original log")
+    expect(page.locator("#log-text")).to_be_visible()
+    choose(page, "All warnings 2")
+    expect(warnings(page)).to_have_count(2)
 
 
 def test_original_log(open_report):
@@ -107,7 +120,9 @@ def test_original_log(open_report):
     expect(page.get_by_role("searchbox")).to_be_hidden()
 
 
-@pytest.mark.parametrize("anchor, start", [("#log", "#log-text"), ("#readability-magic-numbers", "article:visible")])
+@pytest.mark.parametrize(
+    "anchor, start", [("#log", "#log-text"), ("#check-readability-magic-numbers", "article:visible")]
+)
 @pytest.mark.parametrize("width", [1280, 390])
 def test_bar_does_not_cover_the_start(open_report, anchor, start, width):
     page = open_report(anchor=anchor, viewport={"width": width, "height": 600})
@@ -116,7 +131,7 @@ def test_bar_does_not_cover_the_start(open_report, anchor, start, width):
 
 
 def test_skipping_the_checks_keeps_the_view(open_report):
-    page = open_report(anchor="#modernize-use-nullptr")
+    page = open_report(anchor="#check-modernize-use-nullptr")
     page.get_by_role("link", name="Skip to the warnings").press("Enter")
     expect(page).to_have_url(page.url.partition("#")[0] + "#main")
     expect(warnings(page)).to_have_count(1)
@@ -149,8 +164,16 @@ def test_filter(open_report):
     expect(warnings(page)).to_have_count(3)
 
 
+def test_filter_keeps_checks_that_only_have_notes(open_report):
+    page = open_report("a.cpp:1:1: note: x [misc-x]\nb.cpp:1:1: note: y [misc-y]\n")
+    page.get_by_role("searchbox").fill("a.cpp")
+    expect(page.get_by_role("navigation").get_by_role("link")).to_have_text(
+        ["All warnings 0", "misc-x 0", "Original log"]
+    )
+
+
 def test_marks_are_kept_for_this_report_only(open_report):
-    page = open_report(anchor="#modernize-use-nullptr")
+    page = open_report(anchor="#check-modernize-use-nullptr")
     danger, warning = (page.get_by_role("button", name=name, exact=True) for name in ("Danger", "Warning"))
     warning.click()
     danger.click()
@@ -232,13 +255,13 @@ def test_hiding_the_checks(open_report):
 def test_log_cannot_run_scripts(open_report):
     attack = "<img src=x onerror=alert(1)></pre></script><script>alert(2)</script>"
     log = f"{attack}/a.cpp:1:1: warning: {attack} [misc-x]\n  {attack}\na.cpp:1:1: warning: x ['\"><svg/onload=alert(3)>-x]\n"
-    page = open_report(log, anchor="#misc-x")
+    page = open_report(log, anchor="#check-misc-x")
     expect(warnings(page)).to_contain_text(attack)
     choose(page, "Original log")
     expect(page.locator("#log-text")).to_have_text(log)
 
 
-@pytest.mark.parametrize("anchor", ["#all", "#cppcoreguidelines-avoid-magic-numbers", "#log"])
+@pytest.mark.parametrize("anchor", ["#all", "#check-cppcoreguidelines-avoid-magic-numbers", "#log"])
 def test_fits_a_phone(open_report, anchor):
     page = open_report(anchor=anchor, viewport={"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") == 390

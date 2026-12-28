@@ -155,7 +155,7 @@ const allChecks = { href: docs.href, text: docs.textContent };
 const links = [...document.querySelectorAll("nav a")].map((element) => ({
   element,
   hash: element.hash,
-  name: decodeURIComponent(element.hash.slice(1)),
+  name: element.firstChild.textContent.trim(),
   count: element.querySelector(".count"),
   total: element.querySelector(".count")?.textContent,
 }));
@@ -191,26 +191,25 @@ function show() {
   current = links.find((link) => link.hash === location.hash) || (location.hash ? current : all);
   const isCheck = current !== all && current !== log;
   const words = filter.value.toLowerCase().trim().split(/\s+/);
-  const counts = new Map([[all, 0]]);
+  const counts = new Map();
   let visible = 0;
   for (const article of articles) {
     const matches = words.every((word) => article.text.includes(word));
     const hidden = !matches || current === log || (isCheck && !article.checks.includes(current.name));
     article.element.hidden = hidden;
     visible += !hidden;
-    if (matches && article.counted) {
-      counts.set(all, counts.get(all) + 1);
-      for (const check of article.checks) counts.set(check, (counts.get(check) || 0) + 1);
-    }
+    if (!matches) continue;
+    // A note adds 0, which keeps its check in the list.
+    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + article.counted);
   }
-  const countOf = (link) => (counts.get(link === all ? all : link.name) || 0).toLocaleString("en");
+  const countOf = (link) => (counts.get(link.name) || 0).toLocaleString("en");
   for (const link of links) {
     link.element.setAttribute("aria-current", link === current);
     link.element.dataset.mark = marks.get(link.name) || "";
     if (link.count) link.count.textContent = countOf(link);
     link.element.parentElement.hidden = words[0] && link !== current && link.element.dataset.docs !== undefined && !counts.has(link.name);
   }
-  find("#title").textContent = isCheck ? current.name : current === log ? "Original log" : "All warnings";
+  find("#title").textContent = current.name;
   find("#log").hidden = current !== log;
   find("#none").hidden = current === log || visible > 0;
   find("#tools").hidden = current === log;

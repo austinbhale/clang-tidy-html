@@ -100,7 +100,7 @@ def render_diagnostic(one: Diagnostic, first: dict[str, Diagnostic]) -> str:
     file_start = max(one.path.rfind("/"), one.path.rfind("\\")) + 1
     checks = " ".join(f'<a href="#{anchor(check)}">{escape(check)}</a>' for check in one.checks)
     # Where scripts are blocked, as in Jenkins, the link of a check goes to its first warning.
-    first_of = "".join(f'<span id="{escape(check)}"></span>' for check in one.checks if first[check] is one)
+    first_of = "".join(f'<span id="check-{escape(check)}"></span>' for check in one.checks if first[check] is one)
     targets = f"<noscript>{first_of}</noscript>" if first_of else ""
     repeats = f" <span>seen {one.repeats:,} times</span>" if one.repeats > 1 else ""
     code = re.sub(r"(?m)^.*?:\d+:\d+: note: ", r"<b>\g<0></b>", ansi_to_html("\n".join(one.body)))
@@ -117,7 +117,7 @@ def without_notes(diagnostics: list[Diagnostic]) -> list[Diagnostic]:
 
 
 def anchor(check: str) -> str:
-    return quote(check, safe="+")
+    return quote(f"check-{check}", safe="+")  # a check can be named "log", and "#log" is the original log
 
 
 def plural(count: int, word: str) -> str:

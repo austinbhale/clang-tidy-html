@@ -8,12 +8,13 @@ from dataclasses import dataclass, field
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 PREFIX = re.compile(r"^(?:\[?\d{4}-\d\d-\d\dT\S+ | *\d+>)")  # CI timestamp, Visual Studio project number
 HEADER = re.compile(
-    r"(?:(?P<path>.+?)(?P<position>:\d+(?::\d+)?|\(\d+(?:,\d+)*\)) ?: )?"
+    r"(?:(?P<path>(?!// |\| ).+?)(?P<position>:\d+(?::\d+)?|\(\d+(?:,\d+)*\)) ?: )?"  # "// " and "| " start code
     r"(?:fatal )?(?P<severity>warning|error|remark|note)(?: \w+)? ?: (?P<message>.*)"
 )
 CHECKS = re.compile(r"(?:^|\s)\[([A-Za-z][\w.+#,-]*)\]$")
 PROJECT = re.compile(r"\s\[[^\[\]]+\.\w*proj\]$")  # MSBuild adds "[C:\app\app.vcxproj]" to every warning
 CODE = re.compile(r"\d+ \|")  # clang-tidy 15 and newer print code as "   5 | int x;"
+CARET = re.compile(r"[~ ]*\^[~ ]*$")  # older versions print it as it is, and only this line below gives it away
 PROGRESS = re.compile(
     r"\[ *\d+(?:/\d+|%)\]"
     r"|\d+ (?:warning|error)s? (?:and \d+ errors? )?(?:generated|treated as error)"
@@ -38,10 +39,10 @@ def parse(log: str) -> list[Diagnostic]:
     found = []
     current = None  # the diagnostic that the next lines belong to
     in_code = False
-    for line in log.split("\n"):
-        line = PREFIX.sub("", line)
-        text = ANSI.sub("", line).strip()
-        is_code = CODE.match(text)
+    lines = [PREFIX.sub("", line) for line in log.split("\n")]
+    texts = [ANSI.sub("", line).strip() for line in lines]
+    code = [CODE.match(text) or CARET.match(below) for text, below in zip(texts, [*texts[1:], ""])]
+    for line, text, is_code, code_below in zip(lines, texts, code, [*code[1:], None]):
         header = None if is_code else HEADER.match(text)
         if header and header["severity"] == "note" and not header["path"] and current and not current.checks:
             header = None  # the warning has no name yet, so this is the next line of its message
@@ -61,15 +62,17 @@ def parse(log: str) -> list[Diagnostic]:
             continue
         if not current.checks:
             # Either the message has a line break in it and the name comes later, or this is another tool's warning.
+            if is_code:
+                current = None
+                continue
             current.body.append(message)
-            if has_own_check(checks, current):
+            # Other output can end in "[i]" or "[OK]", so a name without a hyphen only counts right above the code.
+            if checks and ("-" in checks[0] or code_below):
                 current.message = "\n".join([current.message, *current.body]).rstrip()
                 current.checks, current.body = checks, []
                 found.append(current)
-            elif is_code:
-                current = None
             continue
-        if is_code:
+        if CODE.match(text):
             in_code = True
         elif in_code and not text.startswith("|"):
             current = None  # only more code or a header can follow code, so this is other output
@@ -87,7 +90,7 @@ def split_checks(message: str) -> tuple[str, list[str]]:
 
 
 def has_own_check(checks: list[str], current: Diagnostic | None) -> bool:
-    """Notes and later lines can end in "[i]", so only a hyphenated name counts there."""
+    """Notes can end in "[i]", so only a hyphenated name counts there."""
     return bool(checks) and "-" in checks[0] and not (current and set(checks) & set(current.checks))
 
 

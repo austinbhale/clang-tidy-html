@@ -113,13 +113,13 @@ article pre { border-top: 1px solid var(--line); }
 <nav aria-label="Checks">
 <ul>
 <li><a href="#all">All warnings <span class="count">10</span></a></li>
-<li><a href="#android-cloexec-fopen" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/android/cloexec-fopen.html">android-cloexec-fopen <span class="count">2</span></a></li>
-<li><a href="#hicpp-braces-around-statements" data-docs="https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/clang-tidy/checks/hicpp/braces-around-statements.html">hicpp-braces-around-statements <span class="count">2</span></a></li>
-<li><a href="#readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/braces-around-statements.html">readability-braces-around-statements <span class="count">2</span></a></li>
-<li><a href="#clang-analyzer-security.insecureAPI.strcpy" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/security.insecureAPI.strcpy.html">clang-analyzer-security.insecureAPI.strcpy <span class="count">1</span></a></li>
-<li><a href="#google-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/google/readability-braces-around-statements.html">google-readability-braces-around-statements <span class="count">1</span></a></li>
-<li><a href="#llvm-include-order" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/llvm/include-order.html">llvm-include-order <span class="count">1</span></a></li>
-<li><a href="#readability-inconsistent-declaration-parameter-name" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/inconsistent-declaration-parameter-name.html">readability-inconsistent-declaration-parameter-name <span class="count">1</span></a></li>
+<li><a href="#check-android-cloexec-fopen" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/android/cloexec-fopen.html">android-cloexec-fopen <span class="count">2</span></a></li>
+<li><a href="#check-hicpp-braces-around-statements" data-docs="https://releases.llvm.org/22.1.0/tools/clang/tools/extra/docs/clang-tidy/checks/hicpp/braces-around-statements.html">hicpp-braces-around-statements <span class="count">2</span></a></li>
+<li><a href="#check-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/braces-around-statements.html">readability-braces-around-statements <span class="count">2</span></a></li>
+<li><a href="#check-clang-analyzer-security.insecureAPI.strcpy" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/security.insecureAPI.strcpy.html">clang-analyzer-security.insecureAPI.strcpy <span class="count">1</span></a></li>
+<li><a href="#check-google-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/google/readability-braces-around-statements.html">google-readability-braces-around-statements <span class="count">1</span></a></li>
+<li><a href="#check-llvm-include-order" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/llvm/include-order.html">llvm-include-order <span class="count">1</span></a></li>
+<li><a href="#check-readability-inconsistent-declaration-parameter-name" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/inconsistent-declaration-parameter-name.html">readability-inconsistent-declaration-parameter-name <span class="count">1</span></a></li>
 <li><a href="#log">Original log</a></li>
 </ul>
 <button type="button" id="clear" hidden>Clear all marks</button>
@@ -142,18 +142,18 @@ Mark as
 </div>
 </div>
 </div>
-<article class="warning" data-checks="llvm-include-order"><noscript><span id="llvm-include-order"></span></noscript>
+<article class="warning" data-checks="llvm-include-order"><noscript><span id="check-llvm-include-order"></span></noscript>
 <header><h3><span class="severity">warning</span> #includes are not sorted properly</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:6:1</b></p>
-<p><a href="#llvm-include-order">llvm-include-order</a></p></header>
+<p><a href="#check-llvm-include-order">llvm-include-order</a></p></header>
 <pre tabindex="0">#include &lt;stdio.h&gt;
 ^        ~~~~~~~~~
          &lt;stddef.h&gt;</pre>
 </article>
-<article class="warning" data-checks="readability-inconsistent-declaration-parameter-name"><noscript><span id="readability-inconsistent-declaration-parameter-name"></span></noscript>
+<article class="warning" data-checks="readability-inconsistent-declaration-parameter-name"><noscript><span id="check-readability-inconsistent-declaration-parameter-name"></span></noscript>
 <header><h3><span class="severity">warning</span> function &#x27;read_log&#x27; has a definition with different parameter names</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:27:6</b></p>
-<p><a href="#readability-inconsistent-declaration-parameter-name">readability-inconsistent-declaration-parameter-name</a></p></header>
+<p><a href="#check-readability-inconsistent-declaration-parameter-name">readability-inconsistent-declaration-parameter-name</a></p></header>
 <pre tabindex="0">void read_log(FILE *log, node_t *head, node_t **next, char line[]);
      ^                                                     ~~~~~
                                                            log_line
@@ -164,10 +164,10 @@ void read_log(FILE *log, node_t *head, node_t **next, char log_line[])
 void read_log(FILE *log, node_t *head, node_t **next, char line[]);
      ^</pre>
 </article>
-<article class="warning" data-checks="android-cloexec-fopen"><noscript><span id="android-cloexec-fopen"></span></noscript>
+<article class="warning" data-checks="android-cloexec-fopen"><noscript><span id="check-android-cloexec-fopen"></span></noscript>
 <header><h3><span class="severity">warning</span> use &#x27;fopen&#x27; mode &#x27;e&#x27; to set O_CLOEXEC</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1061:32</b></p>
-<p><a href="#android-cloexec-fopen">android-cloexec-fopen</a></p></header>
+<p><a href="#check-android-cloexec-fopen">android-cloexec-fopen</a></p></header>
 <pre tabindex="0">        html = fopen(&quot;clangtidy.html&quot;,&quot;w&quot;);
                                       ^~~~
                                       &quot;we&quot;</pre>
@@ -175,15 +175,15 @@ void read_log(FILE *log, node_t *head, node_t **next, char line[]);
 <article class="warning" data-checks="android-cloexec-fopen">
 <header><h3><span class="severity">warning</span> use &#x27;fopen&#x27; mode &#x27;e&#x27; to set O_CLOEXEC</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1062:23</b></p>
-<p><a href="#android-cloexec-fopen">android-cloexec-fopen</a></p></header>
+<p><a href="#check-android-cloexec-fopen">android-cloexec-fopen</a></p></header>
 <pre tabindex="0">        log = fopen(argv[1], &quot;r&quot;);
                              ^~~~
                              &quot;re&quot;</pre>
 </article>
-<article class="warning" data-checks="hicpp-braces-around-statements"><noscript><span id="hicpp-braces-around-statements"></span></noscript>
+<article class="warning" data-checks="hicpp-braces-around-statements"><noscript><span id="check-hicpp-braces-around-statements"></span></noscript>
 <header><h3><span class="severity">warning</span> statement should be inside braces</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1094:45</b></p>
-<p><a href="#hicpp-braces-around-statements">hicpp-braces-around-statements</a></p></header>
+<p><a href="#check-hicpp-braces-around-statements">hicpp-braces-around-statements</a></p></header>
 <pre tabindex="0">        for (int idx=0; idx &lt; used_checks_amt; idx++)
                                                    ^
                                                     {</pre>
@@ -191,23 +191,23 @@ void read_log(FILE *log, node_t *head, node_t **next, char line[]);
 <article class="warning" data-checks="hicpp-braces-around-statements">
 <header><h3><span class="severity">warning</span> statement should be inside braces</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1114:42</b></p>
-<p><a href="#hicpp-braces-around-statements">hicpp-braces-around-statements</a></p></header>
+<p><a href="#check-hicpp-braces-around-statements">hicpp-braces-around-statements</a></p></header>
 <pre tabindex="0">                        if (strstr(log_line,checks_list[idx]))
                                                               ^
                                                                {</pre>
 </article>
-<article class="warning" data-checks="clang-analyzer-security.insecureAPI.strcpy"><noscript><span id="clang-analyzer-security.insecureAPI.strcpy"></span></noscript>
+<article class="warning" data-checks="clang-analyzer-security.insecureAPI.strcpy"><noscript><span id="check-clang-analyzer-security.insecureAPI.strcpy"></span></noscript>
 <header><h3><span class="severity">warning</span> Call to function &#x27;strcpy&#x27; is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as &#x27;strlcpy&#x27;. CWE-119</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1133:4</b></p>
-<p><a href="#clang-analyzer-security.insecureAPI.strcpy">clang-analyzer-security.insecureAPI.strcpy</a></p></header>
+<p><a href="#check-clang-analyzer-security.insecureAPI.strcpy">clang-analyzer-security.insecureAPI.strcpy</a></p></header>
 <pre tabindex="0">                        strcpy(used_checks_list[new_checks_idx].name, checks_list[used_idx]);
                         ^
 <b>/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: note: </b>Call to function &#x27;strcpy&#x27; is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as &#x27;strlcpy&#x27;. CWE-119</pre>
 </article>
-<article class="warning" data-checks="readability-braces-around-statements"><noscript><span id="readability-braces-around-statements"></span></noscript>
+<article class="warning" data-checks="readability-braces-around-statements"><noscript><span id="check-readability-braces-around-statements"></span></noscript>
 <header><h3><span class="severity">warning</span> statement should be inside braces</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1145:31</b></p>
-<p><a href="#readability-braces-around-statements">readability-braces-around-statements</a></p></header>
+<p><a href="#check-readability-braces-around-statements">readability-braces-around-statements</a></p></header>
 <pre tabindex="0">        if (used_checks_list == NULL)
                                      ^
                                       {</pre>
@@ -215,15 +215,15 @@ void read_log(FILE *log, node_t *head, node_t **next, char line[]);
 <article class="warning" data-checks="readability-braces-around-statements">
 <header><h3><span class="severity">warning</span> statement should be inside braces</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1155:25</b></p>
-<p><a href="#readability-braces-around-statements">readability-braces-around-statements</a></p></header>
+<p><a href="#check-readability-braces-around-statements">readability-braces-around-statements</a></p></header>
 <pre tabindex="0">                if (check_details &gt; 3)
                                       ^
                                        {</pre>
 </article>
-<article class="warning" data-checks="google-readability-braces-around-statements"><noscript><span id="google-readability-braces-around-statements"></span></noscript>
+<article class="warning" data-checks="google-readability-braces-around-statements"><noscript><span id="check-google-readability-braces-around-statements"></span></noscript>
 <header><h3><span class="severity">warning</span> statement should be inside braces</h3>
 <p>/home/ahale/clangtidy_generator/<b>clang_visualizer.c:1231:53</b></p>
-<p><a href="#google-readability-braces-around-statements">google-readability-braces-around-statements</a></p></header>
+<p><a href="#check-google-readability-braces-around-statements">google-readability-braces-around-statements</a></p></header>
 <pre tabindex="0">        for (struct node *ptr = head; ptr; ptr = ptr-&gt;next)
                                                            ^
                                                             {</pre>
@@ -292,7 +292,7 @@ const allChecks = { href: docs.href, text: docs.textContent };
 const links = [...document.querySelectorAll("nav a")].map((element) => ({
   element,
   hash: element.hash,
-  name: decodeURIComponent(element.hash.slice(1)),
+  name: element.firstChild.textContent.trim(),
   count: element.querySelector(".count"),
   total: element.querySelector(".count")?.textContent,
 }));
@@ -328,26 +328,25 @@ function show() {
   current = links.find((link) => link.hash === location.hash) || (location.hash ? current : all);
   const isCheck = current !== all && current !== log;
   const words = filter.value.toLowerCase().trim().split(/\s+/);
-  const counts = new Map([[all, 0]]);
+  const counts = new Map();
   let visible = 0;
   for (const article of articles) {
     const matches = words.every((word) => article.text.includes(word));
     const hidden = !matches || current === log || (isCheck && !article.checks.includes(current.name));
     article.element.hidden = hidden;
     visible += !hidden;
-    if (matches && article.counted) {
-      counts.set(all, counts.get(all) + 1);
-      for (const check of article.checks) counts.set(check, (counts.get(check) || 0) + 1);
-    }
+    if (!matches) continue;
+    // A note adds 0, which keeps its check in the list.
+    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + article.counted);
   }
-  const countOf = (link) => (counts.get(link === all ? all : link.name) || 0).toLocaleString("en");
+  const countOf = (link) => (counts.get(link.name) || 0).toLocaleString("en");
   for (const link of links) {
     link.element.setAttribute("aria-current", link === current);
     link.element.dataset.mark = marks.get(link.name) || "";
     if (link.count) link.count.textContent = countOf(link);
     link.element.parentElement.hidden = words[0] && link !== current && link.element.dataset.docs !== undefined && !counts.has(link.name);
   }
-  find("#title").textContent = isCheck ? current.name : current === log ? "Original log" : "All warnings";
+  find("#title").textContent = current.name;
   find("#log").hidden = current !== log;
   find("#none").hidden = current === log || visible > 0;
   find("#tools").hidden = current === log;

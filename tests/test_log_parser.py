@@ -160,6 +160,8 @@ def test_warning_line_formats(line, path, position, checks):
         GCC,
         r"C:\s\a.cpp(4,7): warning C4101: 'x': unreferenced local variable [C:\s\a.vcxproj]",
         "/src/a.cpp:4:7: error: expected ';' before '}' token\n  total += values [i]",
+        "/src/a.cpp:4:7: error: expected ';' before '}' token\n    4 |   use(p) // see [modernize-use-nullptr]",
+        "/src/a.cpp:4:7: error: expected ';' before '}' token\n  use(p) // see [modernize-use-nullptr]\n        ^",
         "clang-tidy -checks=-*,modernize-use-nullptr a.cpp",
         "Enabled checks:\n    modernize-use-auto\n    modernize-use-nullptr\n",
         "make: *** [Makefile:5: all] Error 1",
@@ -205,10 +207,17 @@ def test_build_output_after_the_code_is_kept_out():
     assert found.body == [CODE, "      |            ^"]
 
 
-def test_code_that_quotes_a_warning_is_still_code():
-    code = "   12 |   // a.cpp:3:3: warning: use nullptr [modernize-use-nullptr]"
-    (found,) = parse(f"{WARNING}\n{code}\n")
-    assert found.body == [code]
+@pytest.mark.parametrize("code", ["// TODO ", "f(); // "])
+@pytest.mark.parametrize(
+    "number, margin, fix",
+    [("   12 | ", "      | ", "// TODO: me - "), ("", "", "// TODO(me): ")],
+    ids=["clang-tidy 15+", "clang-tidy 14"],
+)
+def test_code_that_quotes_a_warning_is_still_code(code, number, margin, fix):
+    quote = "a.cpp:3:3: warning: use nullptr [modernize-use-nullptr]"
+    body = [f"{number}{code}{quote}", f"{margin}^~~~~~~", f"{margin}{fix}{quote}"]
+    (found,) = parse("\n".join([WARNING, *body]))
+    assert found.body == body
 
 
 def test_progress_in_the_middle_of_a_warning():
@@ -233,6 +242,13 @@ def test_note_without_a_location_stays_with_its_warning():
 def test_message_with_a_line_break(rest, message):
     (found,) = parse(f"a.cpp:5:12: warning: use g()\n{rest}\n{CODE}\n")
     assert (found.message, found.checks, found.body) == (message, ["misc-x"], [CODE])
+
+
+@pytest.mark.parametrize("code", [CODE, "  int *p = 0;\n           ^"], ids=["clang-tidy 15+", "clang-tidy 14"])
+def test_custom_check_after_a_line_break(code):
+    (found,) = parse(f"a.cpp:5:12: warning: use g()\nsee the guide [Company_Style]\n{code}\n")
+    assert (found.message, found.checks) == ("use g()\nsee the guide", ["Company_Style"])
+    assert found.body == code.split("\n")
 
 
 @pytest.mark.parametrize(
