@@ -322,6 +322,20 @@ def test_readable_without_javascript(open_report):
     expect(page.get_by_role("button")).to_have_count(0)
 
 
+def test_readable_where_scripts_are_removed(browser):
+    page = serve(browser, render(parse(LOG), LOG).rpartition("<script>")[0])
+    expect(warnings(page)).to_have_count(12)
+    page.close()
+
+
+def test_results_are_not_drawn_while_they_load(browser):
+    """Chrome draws them again at every step, which took 14 seconds for 27,000 warnings."""
+    page = serve(browser, render(parse(LOG), LOG).partition("</article>")[0])
+    expect(page.locator("article")).to_have_count(1)
+    expect(warnings(page)).to_have_count(0)
+    page.close()
+
+
 def test_log_without_warnings(open_report):
     page = open_report("make: Nothing to be done for 'all'.\n")
     expect(page.get_by_text("No results to show")).to_be_visible()

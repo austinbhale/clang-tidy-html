@@ -51,6 +51,8 @@ nav a[aria-current="true"] { border-left: 4px solid var(--link); padding-left: c
 .count { color: var(--soft); white-space: nowrap; }
 
 main { padding: 0 1rem 3rem; }
+/* Chrome would draw the results again and again while they load, which takes many seconds for a large log. */
+body:not(:has(> #end)) main { display: none; }
 .bar {
   position: sticky; top: 0; z-index: 1; margin: 0 -1rem 1rem; padding: .75rem 1rem;
   background: var(--page); border-bottom: 1px solid var(--line);
@@ -144,6 +146,7 @@ $diagnostics
 <pre id="log-text" tabindex="0">$log</pre>
 </section>
 </main>
+<div id="end"></div>
 <script>
 // Azure DevOps shows a report inside its own page, as "about:srcdoc". There, "#" links would open that page instead.
 const embedded = location.protocol === "about:";
