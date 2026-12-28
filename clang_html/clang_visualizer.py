@@ -322,7 +322,7 @@ def writeList(f, num_used_checks, names_of_used, clang_base_url, total_num_check
 """)
 
     # Attach a button to the list of all checks in clang. Link opens in a new tab.
-    clang_check_url = clang_base_url.replace('/', '\/') + 'list.html'
+    clang_check_url = clang_base_url.replace('/', r'\/') + 'list.html'
     external_name = 'Clang-Tidy Checks'
     f.write("""
                 <button id=\"externalLink\" type=\"button\" class=\"btn\" onclick=\"window.open('{}','_blank')\"
@@ -365,7 +365,7 @@ def writeSortedLogs(f, tidy_log_lines, num_used_checks, names_of_used, clang_bas
         # Attach a button to the specific check's docs in clang. Link opens in a new tab.
         docs_check_name = toClangDocsName(names_of_used[check_idx].name)
         clang_check_url = clang_base_url.replace(
-            '/', '\/') + docs_check_name + '.html'
+            '/', r'\/') + docs_check_name + '.html'
         external_name = 'Documentation'
         f.write("""
                     <button id=\"externalLink\" type=\"button\" class=\"btn\" onclick=\"window.open('{}','_blank')\"
