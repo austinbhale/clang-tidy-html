@@ -1,99 +1,83 @@
 # clang-html
-A visualizer for LLVM's linting tool: clang-tidy.
 
-## Getting Started with pip
-![test](https://static.pepy.tech/personalized-badge/clang-html?period=total&units=international_system&left_color=black&right_color=blue&left_text=Downloads)
+Turns the output of LLVM's linter, [clang-tidy](https://clang.llvm.org/extra/clang-tidy/), into one HTML report. [See an example](https://austinbhale.com/clang-tidy-html/examples/clang.html).
 
-Install it:
+![Downloads](https://static.pepy.tech/personalized-badge/clang-html?period=total&units=international_system&left_color=black&right_color=blue&left_text=Downloads)
+
+## Getting started
+
 ```
 python -m pip install clang-html
-```
-In your shell:
-```
-# Call it as python module
-python -m clang_html [logfile.log] [-o clang.html] [-d list.html]
-
-# Call it directly
-clang-tidy-html [logfile.log] [-o clang.html] [-d list.html]
+clang-tidy "-checks=*" file.cpp > tidy.log
+clang-tidy-html tidy.log
 ```
 
-In your python terminal:
+This writes `clang.html`. It is a single file that needs no internet connection, so you can share it or keep it as a CI artifact.
+
+Jenkins blocks scripts and styles in archived pages. The report is readable there, but plain and without the filter. Setting a [resource root URL](https://www.jenkins.io/doc/book/security/user-content/) in Jenkins brings the full page back.
+
+In the report you can:
+
+- choose a check to see its warnings and open its documentation
+- filter by file, message or check
+- mark checks as "Warning" or "Danger" (your browser remembers the marks for each report)
+- read the original log
+
+It works with the output of `clang-tidy`, `run-clang-tidy` and Visual Studio, and with compiler warnings and custom checks. A warning that appears several times, such as one in a shared header, is listed once with a count.
+
+## Options
+
 ```
->>> from pathlib import Path
+clang-tidy-html [-o OUT] [-d URL] file
+```
+
+| Option | Meaning |
+|---|---|
+| `file` | The log to read, or `-` for standard input |
+| `-o`, `--out` | The report to write, or `-` for standard output. The default is `clang.html`. |
+| `-d`, `--checks_dict_url` | Link to the documentation of another LLVM version, such as `https://releases.llvm.org/18.1.8/tools/clang/tools/extra/docs/clang-tidy/checks/list.html` |
+
+The exit code is 0 when the report was written, 1 when a file could not be read or written, and 2 for a mistake in the options. Warnings in the log do not change it.
+
+`python -m clang_html` does the same as `clang-tidy-html`. From Python:
+
+```
 >>> from clang_html import clang_tidy_visualizer
-
->>> clang_tidy_visualizer(Path("examples/sample.log"))
-2021-04-23 12:30:40,619 - clang_html.clang_visualizer -     INFO - Writing results to clang.html
+>>> clang_tidy_visualizer("tidy.log", "clang.html")
+'10 warnings from 7 checks'
 ```
 
-### Libraries
-- [beautifulsoup4](https://pypi.org/project/beautifulsoup4/)
-- [certifi](https://pypi.org/project/certifi/)
-- [lxml](https://pypi.org/project/lxml/)
-- [requests](https://pypi.org/project/requests/)
+## Installing clang-tidy
 
-### Prerequisites
+Use `sudo apt install clang-tidy` on Debian and Ubuntu, or `python -m pip install clang-tidy` anywhere. If clang-tidy says "No compilation database found", see [how to create one](https://clang.llvm.org/docs/JSONCompilationDatabase.html).
 
-Install [Clang-Tidy](http://clang.llvm.org/extra/clang-tidy/) to use for your C/C++ source files.
+## Upgrading from 1.x
 
-On your local Linux machine, installation is as easy as:
+- **Counts change.** 1.x missed compiler warnings, custom checks and checks that LLVM has since removed. It also counted check names that only appeared in commands, file paths or code.
+- **Python 3.9 or newer is required.** On older versions, pip installs 1.6.1.
+- **`clang-tidy-checks.py` is no longer written.** Run `clang-tidy "-checks=*" --list-checks` for the list in your version.
+- **Nothing is downloaded.** `-d` only changes where the documentation links point.
+- **Exit codes changed.** Unreadable files give 1 and mistakes in the options give 2. `--help` gives 0.
+- **Marks made in a 1.x report do not carry over.**
 
-```
-sudo apt install clang-tidy
-```
+## Development
 
-You will need bash or some other terminal to execute the script. Download Python 3 or higher [here](https://www.python.org/downloads/).
-
-When running clang-tidy on your files, be sure to pipe it into a new log file of checks:
+This needs pip 25.1 or newer.
 
 ```
-clang-tidy -checks=* [filename.c] | tee [newfile.log]
+python -m pip install -e . --group test --group browser --group lint
+playwright install chromium
+pytest
+ruff check
+ruff format
 ```
 
-If you are receiving the following error:
-
-> Error while trying to load a compilation database:
-> Could not auto-detect compilation database for file "your_file.c"
-> No compilation database found in /your/directory or any parent directory
-
-Create a simple json file to be compiled into your project documented [here](http://clang.llvm.org/docs/JSONCompilationDatabase.html).
-
-## Running the script locally
-
-Clone or fork this repository to run the script on your native system.
-
-The script takes in one file argument of a txt or log file with your outputted clang-tidy checks.
-
-```
-python -m clang_html [newfile.log] [-o clang.html] [-d list.html]
-```
-
-## Example Output
-
-Inside the same directory as clang_visualizer.py, you will find a new html file called 'clang.html'.
-
-You can also specify your custom file name when calling the script with `[-o, --out] other_name.html` or `clang_tidy_visualizer(Path("sample.log"), Path("clang.html"))`.
-
-An example html output can be found [here](https://austinbhale.com/clang-tidy-html/examples/clang.html).
-
-The highlighting functionality uses your local session storage, which will save your changes on exit.
-
-## Contributing
-
-Feel free to create a pull request for any updates or fixes to this repository.
-
-## Versioning
-
-This repository uses [LLVM Clang](http://clang.llvm.org/extra/clang-tidy/index.html) for versioning. By default, the script uses the latest information presented on LLVM's official [checks list](http://clang.llvm.org/extra/clang-tidy/checks/list.html). Earlier versions should have support for the vast majority of checks.
-
-The `-d --checks_dict_url` command-line option can link to another version (e.g., find v14.0.0 checks with: https://releases.llvm.org/14.0.0/tools/clang/tools/extra/docs/clang-tidy/checks/list.html).
+To release, change `version` in `pyproject.toml`, merge that, then push a matching tag such as `v2.0.0`. The release workflow tests the package, publishes it to PyPI and creates the GitHub release.
 
 ## Authors
 
-- **Austin Hale**
-
-See also the list of [contributors](https://github.com/austinbhale/Clang-Visualizer/graphs/contributors) who participated in this project.
+**Austin Hale** and [contributors](https://github.com/austinbhale/clang-tidy-html/graphs/contributors)
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/austinbhale/Clang-Visualizer/LICENSE) file for details.
+MIT. See [LICENSE](https://github.com/austinbhale/clang-tidy-html/blob/master/LICENSE).
