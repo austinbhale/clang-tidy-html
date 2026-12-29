@@ -51,7 +51,7 @@ nav a[aria-current="true"] { border-left: 4px solid var(--link); padding-left: c
 .count { color: var(--soft); white-space: nowrap; }
 
 main { padding: 0 1rem 3rem; }
-/* Chrome would draw the results again and again while they load, which takes many seconds for a large log. */
+/* Browsers can draw unfinished results many times while they load, which takes many seconds for a large log. */
 body:not(:has(> #end)) main { display: none; }
 .bar {
   position: sticky; top: 0; z-index: 1; margin: 0 -1rem 1rem; padding: .75rem 1rem;

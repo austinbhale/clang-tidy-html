@@ -329,7 +329,7 @@ def test_readable_where_scripts_are_removed(browser):
 
 
 def test_results_are_not_drawn_while_they_load(browser):
-    """Chrome draws them again at every step, which took 14 seconds for 27,000 warnings."""
+    """Browsers can draw them again at every step, which took up to 12 seconds for 27,000 warnings."""
     page = serve(browser, render(parse(LOG), LOG).partition("</article>")[0])
     expect(page.locator("article")).to_have_count(1)
     expect(warnings(page)).to_have_count(0)
