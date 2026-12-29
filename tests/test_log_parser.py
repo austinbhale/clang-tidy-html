@@ -10,6 +10,16 @@ ROOT = Path(__file__).parent.parent
 WARNING = "/src/a.cpp:5:12: warning: use nullptr [modernize-use-nullptr]"
 CODE = "    5 |   int *p = 0;"
 GCC = "/src/a.cpp:4:7: warning: unused variable 'x' [-Wunused-variable]"
+every_layout = pytest.mark.parametrize(
+    "code",
+    [
+        f"{CODE}\n      |            ^",
+        "  int *p = 0;\n           ^",
+        "int *p = 0;\n         ^",
+        "  int *p = 0;\n\x1b[0;1;32m           ^\x1b[0m",
+    ],
+    ids=["clang-tidy 17", "clang-tidy 16", "clang-tidy 16 without indentation", "clang-tidy 16 in color"],
+)
 
 
 def saved(name):
@@ -126,6 +136,12 @@ def test_every_part_of_a_warning():
                 ["modernize-use-nullptr"],
             ),
             "no location": ("error: no input files [clang-diagnostic-error]", "", "", ["clang-diagnostic-error"]),
+            "MSBuild without a location": (
+                r"CUSTOMBUILD : error : no input files [clang-diagnostic-error] [C:\my app\a.vcxproj]",
+                "",
+                "",
+                ["clang-diagnostic-error"],
+            ),
             "+ in the name": (
                 "a.cpp:1:1: warning: x [clang-diagnostic-c++17-extensions]",
                 "a.cpp",
@@ -159,8 +175,10 @@ def test_warning_line_formats(line, path, position, checks):
         GCC,
         r"C:\s\a.cpp(4,7): warning C4101: 'x': unreferenced local variable [C:\s\a.vcxproj]",
         "/src/a.cpp:4:7: error: expected ';' before '}' token\n  total += values [i]",
+        "/src/a.cpp:4:7: error: expected ';'\n/src/a.cpp:3:3: note: to match this\nsee [some-page]",
         "/src/a.cpp:4:7: error: expected ';' before '}' token\n    4 |   use(p) // see [modernize-use-nullptr]",
         "/src/a.cpp:4:7: error: expected ';' before '}' token\n  use(p) // see [modernize-use-nullptr]\n        ^",
+        "error: linker command failed\nsee [some-page]",
         "clang-tidy -checks=-*,modernize-use-nullptr a.cpp",
         "Enabled checks:\n    modernize-use-auto\n    modernize-use-nullptr\n",
         "make: *** [Makefile:5: all] Error 1",
@@ -172,7 +190,9 @@ def test_other_output_is_not_a_warning(text):
 
 
 @pytest.mark.parametrize(
-    "code", [CODE, "  int *p = 0; // readability-magic-numbers"], ids=["clang-tidy 15+", "clang-tidy 14"]
+    "code",
+    [CODE, "  int *p = 0; // readability-magic-numbers\n           ^"],
+    ids=["clang-tidy 17", "clang-tidy 16"],
 )
 @pytest.mark.parametrize(
     "after",
@@ -198,19 +218,38 @@ def test_other_output_is_not_a_warning(text):
 )
 def test_other_output_is_kept_out_of_the_warning(code, after):
     (found,) = parse(f"{WARNING}\n{code}\n{after}\n")
-    assert found.body == [code]
+    assert found.body == code.split("\n")
 
 
-def test_build_output_after_the_code_is_kept_out():
-    (found,) = parse(f"{WARNING}\n{CODE}\n      |            ^\nLib:\n  Lib.exe /NOLOGO\n")
-    assert found.body == [CODE, "      |            ^"]
+@every_layout
+@pytest.mark.parametrize("output", ["Lib:\n  Lib.exe /NOLOGO", "  CXX      b.o", "c++ -c b.cpp\n  int x;\n  ^"])
+def test_build_output_after_the_code_is_kept_out(code, output):
+    (found,) = parse(f"{WARNING}\n{code}\n{output}\n")
+    assert found.body == code.split("\n")
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "    const char* GetStr();\n    ~~~~~~~~~~~ ^\n    auto                 -> const char*",
+        "    int     _flags;\n            ^\n                  { 0 }",
+        "if (a > b) return a;\n          ^\n           {",
+        "void f(std::string s);\n                   ^\n       const      &",
+        "    void Test(const char *text);\n         ^\n    static",
+        "  4 | FLAG,\n      ^~~~\n      kFlag",
+        "  if (w == 0) return 0;\n\x1b[0;1;32m           ^\n\x1b[0m\x1b[0;32m           nullptr",
+    ],
+)
+def test_suggested_fix_of_clang_tidy_16_is_kept(code):
+    (found,) = parse(f"{WARNING}\n{code}\nc++ -c b.cpp\n")
+    assert found.body == code.split("\n")
 
 
 @pytest.mark.parametrize("code", ["// TODO ", "f(); // "])
 @pytest.mark.parametrize(
     "number, margin, fix",
     [("   12 | ", "      | ", "// TODO: me - "), ("", "", "// TODO(me): ")],
-    ids=["clang-tidy 15+", "clang-tidy 14"],
+    ids=["clang-tidy 17", "clang-tidy 16"],
 )
 def test_code_that_quotes_a_warning_is_still_code(code, number, margin, fix):
     quote = "a.cpp:3:3: warning: use nullptr [modernize-use-nullptr]"
@@ -230,24 +269,26 @@ def test_note_without_a_location_stays_with_its_warning():
     assert found.body == [CODE, note]
 
 
+@every_layout
+@pytest.mark.parametrize("check", ["misc-x", "Company_Style"])
 @pytest.mark.parametrize(
-    "rest, message",
-    [
-        ("see the guide [misc-x]", "use g()\nsee the guide"),
-        ("note: not h() [misc-x]", "use g()\nnote: not h()"),
-        (" [misc-x]", "use g()"),
-    ],
+    "rest",
+    ["", "see the guide", "error: not h()", "warning: this\nand that", "note: this\nand that", "values [i]\nand more"],
 )
-def test_message_with_a_line_break(rest, message):
-    (found,) = parse(f"a.cpp:5:12: warning: use g()\n{rest}\n{CODE}\n")
-    assert (found.message, found.checks, found.body) == (message, ["misc-x"], [CODE])
-
-
-@pytest.mark.parametrize("code", [CODE, "  int *p = 0;\n           ^"], ids=["clang-tidy 15+", "clang-tidy 14"])
-def test_custom_check_after_a_line_break(code):
-    (found,) = parse(f"a.cpp:5:12: warning: use g()\nsee the guide [Company_Style]\n{code}\n")
-    assert (found.message, found.checks) == ("use g()\nsee the guide", ["Company_Style"])
+def test_message_with_line_breaks(code, check, rest):
+    (found,) = parse(f"a.cpp:5:12: warning: use g()\n{rest} [{check}]\n{code}\n")
+    assert (found.path, found.message, found.checks) == ("a.cpp", f"use g()\n{rest}".rstrip(), [check])
     assert found.body == code.split("\n")
+
+
+def test_message_with_a_line_break_and_no_code():
+    (found,) = parse("a.cpp:5:12: warning: use g()\nnot h() [misc-x]\n")
+    assert found.message == "use g()\nnot h()"
+
+
+def test_error_without_a_location_can_follow_another_tools_warning():
+    (found,) = parse(f"{GCC}\nerror: no such file or directory: 'x.cpp' [clang-diagnostic-error]\n")
+    assert (found.severity, found.path, found.message) == ("error", "", "no such file or directory: 'x.cpp'")
 
 
 @pytest.mark.parametrize(
@@ -258,6 +299,25 @@ def test_custom_check_after_a_line_break(code):
 def test_text_added_to_every_line_is_removed(prefix):
     (found,) = parse("\n".join(prefix.format(n) + line for n, line in enumerate([WARNING, CODE] * 2)))
     assert (found.path, found.body, found.repeats) == ("/src/a.cpp", [CODE], 2)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "{}>{}",
+        "     {}>ClangTidy:\n         {}",
+        "2026-12-28T11:39:21.123Z      {}>ClangTidy:\n2026-12-28T11:39:21.123Z          {}",
+    ],
+    ids=["Visual Studio", "MSBuild", "MSBuild in GitHub Actions"],
+)
+@every_layout
+def test_projects_built_at_the_same_time_are_kept_apart(code, line):
+    warnings = [[WARNING, *code.split("\n")], [GCC.replace("-W", "misc-"), *code.replace("p", "q").split("\n")]]
+    found = parse("\n".join(line.format(n, text) for texts in zip(*warnings) for n, text in enumerate(texts, 1)))
+    assert [(one.path, one.position) for one in found] == [("/src/a.cpp", ":5:12"), ("/src/a.cpp", ":4:7")]
+    assert [[text.strip() for text in one.body] for one in found] == [
+        [text.strip() for text in w[1:]] for w in warnings
+    ]
 
 
 def test_note_with_its_own_check_is_listed_as_a_note():
@@ -285,6 +345,36 @@ def test_note_repeating_its_warnings_check_stays_with_the_warning():
 def test_identical_warnings_merge():
     widget = [found for found in saved("tests/logs/run-clang-tidy.log") if found.path.endswith("widget.h")]
     assert [found.repeats for found in widget] == [2, 2]
+
+
+@every_layout
+def test_identical_warnings_merge_between_build_commands(code):
+    (found,) = parse("".join(f"{WARNING}\n{code}\nc++ -c {name}.cpp\n" for name in "ab"))
+    assert found.repeats == 2
+
+
+def test_identical_errors_without_a_location_merge_between_build_commands():
+    (found,) = parse("".join(f"error: no input files [clang-diagnostic-error]\nc++ -c {name}.cpp\n" for name in "ab"))
+    assert (found.body, found.repeats) == ([], 2)
+
+
+@pytest.mark.parametrize("number", [1, 2], ids=["one project", "several projects"])
+def test_closing_summary_of_msbuild_adds_nothing(number):
+    warning = r"C:\demo\a.cpp(5,12): warning GC456CE42: use nullptr [modernize-use-nullptr] [C:\demo\tidy.proj]"
+    summary = f"     1>Done Building Project\n\nBuild succeeded.\n\n       (Tidy target) -> \n         {warning}\n"
+    (found,) = parse(f"     1>Project\n     {number}>{warning}\n  {CODE}\n{summary}\n    1 Warning(s)\n")
+    assert (found.body, found.repeats) == ([f"  {CODE}"], 1)
+
+
+@every_layout
+def test_other_output_between_a_warning_and_its_code_is_skipped(code):
+    (found,) = parse(f"{WARNING}\n{code}\n{WARNING}\nc++ -c b.cpp\n{code}\n")
+    assert (found.body, found.repeats) == (code.split("\n"), 2)
+
+
+def test_code_behind_an_unknown_prefix_is_kept():
+    (found,) = parse("\n".join(f"[tidy] {line}" for line in (WARNING, CODE, "      |            ^")))
+    assert found.body == [f"[tidy] {CODE}", "[tidy]       |            ^"]
 
 
 def test_same_warning_with_different_notes_does_not_merge():

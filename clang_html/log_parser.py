@@ -3,17 +3,20 @@
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from dataclasses import dataclass, field
 
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-PREFIX = re.compile(r"^(?:\[?\d{4}-\d\d-\d\dT\S+ | *\d+>)")  # CI timestamp, Visual Studio project number
+# A CI timestamp, and the number of a Visual Studio project: "2>" or, before more lines without it, "2>ClangTidy:"
+PREFIX = re.compile(r"(?:\[?\d{4}-\d\d-\d\dT\S+ )?(?: *(?P<project>\d+)>(?P<target>[^\s:]+:\s*$)?)?")
 HEADER = re.compile(
-    r"(?:(?P<path>(?!// |\| ).+?)(?P<position>:\d+(?::\d+)?|\(\d+(?:,\d+)*\)) ?: )?"  # "// " and "| " start code
+    r"(?:(?P<path>(?!// |\| ).+?)(?P<position>:\d+(?::\d+)?|\(\d+(?:,\d+)*\)) ?: "  # "// " and "| " start code
+    r"|[A-Z]+ : )?"  # MSBuild prints "EXEC : " or "CUSTOMBUILD : " when there is no location
     r"(?:fatal )?(?P<severity>warning|error|remark|note)(?: \w+)? ?: (?P<message>.*)"
 )
 CHECKS = re.compile(r"(?:^|\s)\[([A-Za-z][\w.+#,-]*)\]$")
 PROJECT = re.compile(r"\s\[[^\[\]]+\.\w*proj\]$")  # MSBuild adds "[C:\app\app.vcxproj]" to every warning
-CODE = re.compile(r"\d+ \|")  # clang-tidy 15 and newer print code as "   5 | int x;"
+CODE = re.compile(r"\d+ \|")  # clang-tidy 17 and newer print code as "   5 | int x;"
 CARET = re.compile(r"[~ ]*\^[~ ]*$")  # older versions print it as it is, and only this line below gives it away
 PROGRESS = re.compile(
     r"\[ *\d+(?:/\d+|%)\]"
@@ -38,52 +41,58 @@ def parse(log: str) -> list[Diagnostic]:
     """Return clang-tidy's diagnostics in printed order, with identical ones merged."""
     found = []
     current = None  # the diagnostic that the next lines belong to
-    in_code = False
-    lines = [PREFIX.sub("", line) for line in log.split("\n")]
-    texts = [ANSI.sub("", line).strip() for line in lines]
-    code = [CODE.match(text) or CARET.match(below) for text, below in zip(texts, [*texts[1:], ""])]
-    for line, text, is_code, code_below in zip(lines, texts, code, [*code[1:], None]):
-        header = None if is_code else HEADER.match(text)
-        if header and header["severity"] == "note" and not header["path"] and current and not current.checks:
-            header = None  # the warning has no name yet, so this is the next line of its message
-        message, checks = split_checks(header["message"] if header else text)
-        if header and header["severity"] == "note" and not has_own_check(checks, current):
-            in_code = False
-        elif header and (checks or header["path"]):
+    lines = read_lines(log)
+    texts = [PROJECT.sub("", ANSI.sub("", line).strip()) for line in lines]
+    code = [CODE.match(text) or CARET.match(below) for text, below in zip(texts, [*texts[1:], ""])] + [None]
+    no_code = not any(code)  # an unknown prefix on every line may be hiding it, so all text is kept
+    for n, (line, text) in enumerate(zip(lines, texts)):
+        rest, checks = split_checks(text)
+        header = None if code[n] else HEADER.match(text)
+        unnamed = current and not current.checks  # its message goes on in the next line, or another tool printed it
+        if unnamed and header and not header["path"] and (not checks or code[n + 1]):
+            header = None  # the next line of that message, because a new error without a location has no code below
+        note = header and header["severity"] == "note" and not has_own_check(checks, current)
+        if header and not note and (checks or header["path"]):
+            message, _ = split_checks(header["message"])
             current = Diagnostic(header["severity"], header["path"] or "", header["position"] or "", message, checks)
-            in_code = False
             if checks:
                 found.append(current)
             continue
-        elif not text or PROGRESS.match(text):
+        if current is None or not text or PROGRESS.match(text):
             continue
 
-        if current is None:
-            continue
-        if not current.checks:
-            # Either the message has a line break in it and the name comes later, or this is another tool's warning.
-            if is_code:
-                current = None
-                continue
-            current.body.append(message)
+        if unnamed:
+            if code[n] or note:
+                current = None  # the message is over, and clang-tidy would have named the check
             # Other output can end in "[i]" or "[OK]", so a name without a hyphen only counts right above the code.
-            if checks and ("-" in checks[0] or code_below):
-                current.message = "\n".join([current.message, *current.body]).rstrip()
+            elif checks and ("-" in checks[0] or code[n + 1]):
+                current.message = "\n".join([current.message, *current.body, rest]).rstrip()
                 current.checks, current.body = checks, []
                 found.append(current)
+            else:
+                current.body.append(text)
             continue
-        if CODE.match(text):
-            in_code = True
-        elif in_code and not text.startswith("|"):
-            current = None  # only more code or a header can follow code, so this is other output
-            continue
-        current.body.append(line.rstrip())
+        fix = CARET.match(texts[n - 1]) and is_fix(*lines[n - 2 : n + 1])
+        if code[n] or CARET.match(text) or fix or text.startswith("|") or note or (no_code and current.path):
+            current.body.append(line.rstrip())
+        elif current.body:
+            current = None  # nothing else belongs to a warning, but there can be other output above its code
     return merge_identical(found)
 
 
+def read_lines(log: str) -> list[str]:
+    """Visual Studio builds several projects at the same time and mixes their lines, so put them back in order."""
+    projects, project = defaultdict(list), None
+    for line in log.split("\n"):
+        prefix = PREFIX.match(line)
+        project = prefix["project"] or project
+        if not prefix["target"]:
+            projects[project].append(line[prefix.end() :])
+    return [line for lines in projects.values() for line in lines]
+
+
 def split_checks(message: str) -> tuple[str, list[str]]:
-    message = PROJECT.sub("", message)
-    match = CHECKS.search(message)
+    match = message.endswith("]") and CHECKS.search(message)
     if not match:
         return message, []
     return message[: match.start()], [name for name in match[1].split(",") if name != "-warnings-as-errors"]
@@ -94,13 +103,24 @@ def has_own_check(checks: list[str], current: Diagnostic | None) -> bool:
     return bool(checks) and "-" in checks[0] and not (current and set(checks) & set(current.checks))
 
 
+def is_fix(code: str, caret: str, text: str) -> bool:
+    """Up to version 16, a suggested fix is a bare line below the caret. Build output there rarely lines up with code."""
+    code, caret, text = (ANSI.sub("", line) for line in (code, caret, text))
+    start = len(text) - len(text.lstrip())
+    replaces = caret[start : start + 1].strip()
+    inserts = code[:start].strip() and not re.match(r"\w\w", code[start - 1 :])
+    return bool(replaces or inserts) or text.split()[0] in ("static", "inline", "const")
+
+
 def merge_identical(diagnostics: list[Diagnostic]) -> list[Diagnostic]:
     """A warning in a header is printed once for every source file that includes it."""
     merged = {}
     for one in diagnostics:
-        key = (one.severity, one.path, one.position, one.message, tuple(one.checks), tuple(one.body))
+        key = (one.severity, one.path, one.position, one.message, tuple(one.checks)), tuple(one.body)
         if key in merged:
             merged[key].repeats += 1
         else:
             merged[key] = one
-    return list(merged.values())
+    with_code = {warning for warning, body in merged if body}
+    # MSBuild ends with a list of all warnings, without their code.
+    return [one for (warning, body), one in merged.items() if body or warning not in with_code]
