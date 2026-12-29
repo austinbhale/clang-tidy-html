@@ -1,481 +1,395 @@
-
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-	<title>Clang-Tidy Visualizer</title>
-	<meta charset="UTF-8">
-	<meta name="author" content="Austin Hale">
-	<meta name="description" content="Documentation tool for visualizing Clang-Tidy checks.">
-	<meta name="viewport" content="width=device-width,initial-scale=1">
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
-</head>
-
-<body style="background: rgb(220, 227, 230); width: 100%; height: 100%;">
-    <div id="container" style="margin-left: 2%; margin-right: 2%;">
-	    <div id="header" style="height: 55px; display: flex; justify-content: left; position: relative;">
-		    <h3 style="text-align: center; color: #111; font-family: 'Helvetica Neue', sans-serif; font-weight: bold;     letter-spacing: 0.5px; line-height: 1;">Clang-Tidy Checks</h3>
-		    <div class="btn-group" role="group" style="position: absolute; right: 0;">
-			    <button type="button" class="btn btn-warning" onclick="highlightChecks(0)" style="outline: none; color: black">Warning</button>
-			    <button type="button" class="btn btn-danger" onclick="highlightChecks(1)" style="outline: none; color: black">Danger</button>
-			    <button type="button" class="btn btn-info" onclick="clearChecks()" style="outline: none; color: black">Clear All</button>
-		    </div>
-	    </div>
-        <br>
-	    <ul id="list" class="list-group" align="left" style="display: block; width: 25%; height: 0; margin-bottom: 0;">
-
-            <a id="log" href="#" class="list-group-item list-group-item-success" style="color: black; font-weight: bold; letter-spacing:0.4px;"onclick="toggleLog()">
-                11 Original Log
-            </a>
-
-            <a id="check0" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(0)">
-                2 android-cloexec-fopen
-            </a>
-
-            <a id="check1" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(1)">
-                1 clang-analyzer-security.insecureAPI.strcpy
-            </a>
-
-            <a id="check2" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(2)">
-                1 google-readability-braces-around-statements
-            </a>
-
-            <a id="check3" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(3)">
-                2 hicpp-braces-around-statements
-            </a>
-
-            <a id="check4" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(4)">
-                1 llvm-include-order
-            </a>
-
-            <a id="check5" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(5)">
-                3 readability-braces-around-statements
-            </a>
-
-            <a id="check6" style="color: black" href="#" class="list-group-item list-group-item-action"onclick="toggleInfo(6)">
-                1 readability-inconsistent-declaration-parameter-name
-            </a>
-
-        </ul>
-
-        <div id="showLog" style="display: none; width: 75%; float: right;">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn0" type="button" class="btn nohover" onclick="collapseSidebar()" style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img0" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10;">Original Log</h4>
-
-                <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/list.html','_blank')"
-                            style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                    Clang-Tidy Checks
-                    <span class="glyphicon glyphicon-new-window">
-                </button></span>
-
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:6:1: warning: #includes are not sorted properly [llvm-include-order]
-#include &lt;stdio.h&gt;
-^        ~~~~~~~~~
-         &lt;stddef.h&gt;
-/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: warning: function 'read_log' has a definition with different parameter names [readability-inconsistent-declaration-parameter-name]
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^                                                     ~~~~~
-                                                           log_line
-/home/ahale/clangtidy_generator/clang_visualizer.c:1105:6: note: the definition seen here
-void read_log(FILE *log, node_t *head, node_t **next, char log_line[])
-     ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: note: differing parameters are named here: ('line'), in definition: ('log_line')
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:1061:32: warning: use 'fopen' mode 'e' to set O_CLOEXEC [android-cloexec-fopen]
-        html = fopen("clangtidy.html","w");
-                                      ^~~~
-                                      "we"
-/home/ahale/clangtidy_generator/clang_visualizer.c:1062:23: warning: use 'fopen' mode 'e' to set O_CLOEXEC [android-cloexec-fopen]
-        log = fopen(argv[1], "r"); 
-                             ^~~~
-                             "re"
-/home/ahale/clangtidy_generator/clang_visualizer.c:1094:45: warning: statement should be inside braces [hicpp-braces-around-statements]
-        for (int idx=0; idx &lt; used_checks_amt; idx++)
-                                                   ^
-                                                    {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1114:42: warning: statement should be inside braces [hicpp-braces-around-statements]
-                        if (strstr(log_line,checks_list[idx])) 
-                                                              ^
-                                                               {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: warning: Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119 [clang-analyzer-security.insecureAPI.strcpy]
-                        strcpy(used_checks_list[new_checks_idx].name, checks_list[used_idx]);
-                        ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: note: Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
-/home/ahale/clangtidy_generator/clang_visualizer.c:1145:31: warning: statement should be inside braces [readability-braces-around-statements]
-        if (used_checks_list == NULL) 
-                                     ^
-                                      {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1155:25: warning: statement should be inside braces [readability-braces-around-statements]
-                if (check_details &gt; 3)
-                                      ^
-                                       {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1231:53: warning: statement should be inside braces [google-readability-braces-around-statements]
-        for (struct node *ptr = head; ptr; ptr = ptr-&gt;next)
-                                                           ^
-                                                            {
-
-            </pre>
-        </div>
-
-        <div id="show0" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn1" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img1" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    android-cloexec-fopen
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/android/cloexec-fopen.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:1061:32: warning: use 'fopen' mode 'e' to set O_CLOEXEC [android-cloexec-fopen]
-        html = fopen("clangtidy.html","w");
-                                      ^~~~
-                                      "we"
-/home/ahale/clangtidy_generator/clang_visualizer.c:1062:23: warning: use 'fopen' mode 'e' to set O_CLOEXEC [android-cloexec-fopen]
-        log = fopen(argv[1], "r"); 
-                             ^~~~
-                             "re"
-
-            </pre>
-        </div>
-
-        <div id="show1" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn2" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img2" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    clang-analyzer-security.insecureAPI.strcpy
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/clang-analyzer/security.insecureAPI.strcpy.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: warning: Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119 [clang-analyzer-security.insecureAPI.strcpy]
-                        strcpy(used_checks_list[new_checks_idx].name, checks_list[used_idx]);
-                        ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:1133:4: note: Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
-
-            </pre>
-        </div>
-
-        <div id="show2" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn3" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img3" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    google-readability-braces-around-statements
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/google/readability-braces-around-statements.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:1231:53: warning: statement should be inside braces [google-readability-braces-around-statements]
-        for (struct node *ptr = head; ptr; ptr = ptr-&gt;next)
-                                                           ^
-                                                            {
-
-            </pre>
-        </div>
-
-        <div id="show3" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn4" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img4" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    hicpp-braces-around-statements
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/hicpp/braces-around-statements.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:1094:45: warning: statement should be inside braces [hicpp-braces-around-statements]
-        for (int idx=0; idx &lt; used_checks_amt; idx++)
-                                                   ^
-                                                    {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1114:42: warning: statement should be inside braces [hicpp-braces-around-statements]
-                        if (strstr(log_line,checks_list[idx])) 
-                                                              ^
-                                                               {
-
-            </pre>
-        </div>
-
-        <div id="show4" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn5" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img5" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    llvm-include-order
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/llvm/include-order.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:6:1: warning: #includes are not sorted properly [llvm-include-order]
-#include &lt;stdio.h&gt;
-^        ~~~~~~~~~
-         &lt;stddef.h&gt;
-
-            </pre>
-        </div>
-
-        <div id="show5" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn6" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img6" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    readability-braces-around-statements
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/readability/braces-around-statements.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:1145:31: warning: statement should be inside braces [readability-braces-around-statements]
-        if (used_checks_list == NULL) 
-                                     ^
-                                      {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1155:25: warning: statement should be inside braces [readability-braces-around-statements]
-                if (check_details &gt; 3)
-                                      ^
-                                       {
-/home/ahale/clangtidy_generator/clang_visualizer.c:1231:53: warning: statement should be inside braces [google-readability-braces-around-statements]
-        for (struct node *ptr = head; ptr; ptr = ptr-&gt;next)
-                                                           ^
-                                                            {
-
-            </pre>
-        </div>
-
-        <div id="show6" style="display: none; width: 75%; float: right">
-            <div style="display: flex; justify-content: left; position: relative;">
-                <button id="collapse-btn7" type="button" class="btn nohover" onclick="collapseSidebar()"
-                            style="outline: none; background-color: lightgray" title="Collapse sidebar">
-                <span id="collapse-img7" class="glyphicon glyphicon-menu-left"></button></span>
-                <h4 style="margin-top: 0; color: #111; position: absolute; left: 50%; transform: translateX(-50%); margin-bottom: 10px;">
-                    readability-inconsistent-declaration-parameter-name
-                </h4>
-
-                    <button id="externalLink" type="button" class="btn" onclick="window.open('https:\/\/clang.llvm.org\/extra\/clang-tidy\/checks\/readability/inconsistent-declaration-parameter-name.html','_blank')"
-                                style="outline: none; position: absolute; color: #111; right: 0; background-color: rgb(181, 215, 247)">
-                        Documentation
-                        <span class="glyphicon glyphicon-new-window">
-                    </button></span>
-    
-            </div>
-            <pre>
-/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: warning: function 'read_log' has a definition with different parameter names [readability-inconsistent-declaration-parameter-name]
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^                                                     ~~~~~
-                                                           log_line
-/home/ahale/clangtidy_generator/clang_visualizer.c:1105:6: note: the definition seen here
-void read_log(FILE *log, node_t *head, node_t **next, char log_line[])
-     ^
-/home/ahale/clangtidy_generator/clang_visualizer.c:27:6: note: differing parameters are named here: ('line'), in definition: ('log_line')
-void read_log(FILE *log, node_t *head, node_t **next, char line[]);
-     ^
-
-            </pre>
-        </div>
-
-    </div>
-</body>
-
-<script>
-	var selected_idx;
-	var checks_arr = [];
-	var highlights = 'highlights';
-	// Retrieves local storage data on document load for highlighted checks.
-	$(document).ready(function () {
-        let stored_highlights = localStorage.getItem(highlights);
-		for (let all_checks = 0; all_checks < 7; all_checks++) {
-			let check_hl = document.getElementById("check" + all_checks);
-            let no_previous_state = false;
-            if (stored_highlights !== null) {
-                switch (JSON.parse(stored_highlights)[all_checks]) {
-                    case "warning":
-                        check_hl.classList.add('list-group-item-warning');
-                        checks_arr[all_checks] = "warning";
-                        break;
-                    case "danger":
-                        check_hl.classList.add('list-group-item-danger');
-                        checks_arr[all_checks] = "danger";
-                        break;
-                    default:
-                        no_previous_state = true;
-                        break;
-                }
-            }
-            
-            if (stored_highlights === null || no_previous_state) {
-                checks_arr[all_checks] = "action";
-                check_hl.classList.add('list-group-item-action');
-            }
-		}
-		localStorage.setItem(highlights, JSON.stringify(checks_arr));
-	});
-
-	function toggleLog() {
-		let log = document.getElementById("showLog");
-		clearContent();
-        log.style.display = (log.style.display === "none") ? "block" : "none";
-		selected_idx = undefined;
-	}
-
-	function toggleInfo(check_position) {
-		selected_idx = check_position;
-		clearContent();
-		// Displays the chosen clang-tidy category.
-		let category = document.getElementById("show" + check_position);
-        category.style.display = (category.style.display === "none") ? "block" : "none";
-	}
-
-	// Clears document when choosing another selection.
-	function clearContent() {
-		for (let all_checks = 0; all_checks < 7; all_checks++) {
-			let clear = document.getElementById("show" + all_checks);
-			if (clear.style.display === "block") {
-				clear.style.display = "none";
-			}
-		}
-		let clearLog = document.getElementById("showLog");
-		if (clearLog.style.display === "block") {
-			clearLog.style.display = "none";
-		}
-	}
-
-	// Type 1 used for highlighting danger checks and 0 for warnings.
-	function highlightChecks(type) {
-		if (selected_idx === undefined) return;
-		let check_hl = document.getElementById("check" + selected_idx);
-		if (check_hl !== null) {
-			if (check_hl.classList.contains('list-group-item-warning')) {
-				check_hl.classList.remove('list-group-item-warning');
-                if (type == 1) {
-                    check_hl.classList.add('list-group-item-danger');
-                    checks_arr[selected_idx] = "danger";
-                } else {
-                    check_hl.classList.add('list-group-item-action');
-                    checks_arr[selected_idx] = "action"
-                }
-			} else if (check_hl.classList.contains('list-group-item-danger')) {
-				check_hl.classList.remove('list-group-item-danger');
-                if (type == 1) {
-                    check_hl.classList.add('list-group-item-action');
-                    checks_arr[selected_idx] = "action";
-                } else {
-                    check_hl.classList.add('list-group-item-warning');
-                    checks_arr[selected_idx] = "warning";
-                }
-			} else if (check_hl.classList.contains('list-group-item-action')) {
-				check_hl.classList.remove('list-group-item-action');
-                if (type == 1) {
-                    check_hl.classList.add('list-group-item-danger');
-                    checks_arr[selected_idx] = "danger";
-                } else {
-                    check_hl.classList.add('list-group-item-warning');
-                    checks_arr[selected_idx] = "warning";
-                }
-			}
-		}
-		// Sets local storage for each occurrence of a highlighted check.
-		localStorage.setItem(highlights, JSON.stringify(checks_arr));
-	}
-
-	function clearChecks(type) {
-		for (let all_checks = 0; all_checks < 7; all_checks++) {
-			let clear = (document.getElementById("check" + all_checks));
-			checks_arr[all_checks] = "action";
-			if (clear !== null) {
-				if (clear.classList.contains('list-group-item-warning')) {
-					clear.classList.remove('list-group-item-warning');
-				} else if (clear.classList.contains('list-group-item-danger')) {
-					clear.classList.remove('list-group-item-danger');
-				}
-				clear.classList.add('list-group-item-action');
-			}
-		}
-		// Restores all checks to unhighlighted state on local storage.
-		localStorage.removeItem(highlights);
-	}
-
-	function collapseSidebar() {
-		let list = document.getElementById("list"); let hasExpanded;
-		let log_details = document.getElementById("showLog");
-		list.style.display === "block" ? hasSidebar = true : hasSidebar = false;
-		hasSidebar ? list.style.display = "none" : list.style.display = "block";
-		for (let all_checks = 0; all_checks <= 7; all_checks++) {
-			let collapse_img = document.getElementById("collapse-img" + all_checks);
-			let collapse_btn = document.getElementById("collapse-btn" + all_checks);
-			let check_details = document.getElementById("show" + all_checks);
-			if (collapse_img !== null) {
-                if (hasSidebar) {
-                    collapse_img.classList.remove('glyphicon-menu-left');
-                    collapse_img.classList.add('glyphicon-menu-right');
-                    collapse_btn.title = "Expand sidebar";
-                }
-                else {
-                    collapse_img.classList.remove('glyphicon-menu-right');
-                    collapse_img.classList.add('glyphicon-menu-left');
-                    collapse_btn.title = "Collapse sidebar";
-                }
-			}
-			if (check_details !== null) { check_details.style.width = hasSidebar ? "100%" : "75%"; }
-		}
-		log_details.style.width = hasSidebar ? "100%" : "75%";
-	}
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clang-tidy report</title>
 <style>
-	pre {
-		white-space: pre-wrap;
-		word-break: keep-all;
-	}
+:root {
+  color-scheme: light dark;
+  --page: #f6f8fa; --card: #ffffff; --text: #1f2328; --soft: #59636e; --line: #d1d9e0; --hover: #eaeef2; --link: #0860c4;
+  --red: #b3202c; --green: #116329; --yellow: #8a5c00; --blue: #0550ae; --magenta: #7a3dd8; --cyan: #1b6c7a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0d1117; --card: #151b23; --text: #dfe5ec; --soft: #9aa4af; --line: #3d444d; --hover: #232b35; --link: #6cb0ff;
+    --red: #ff8a80; --green: #56d364; --yellow: #e3b341; --blue: #79c0ff; --magenta: #d2a8ff; --cyan: #56d4dd;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; display: grid; grid-template-columns: 24rem minmax(0, 1fr);
+  background: var(--page); color: var(--text); font: 15px/1.5 system-ui, sans-serif;
+}
+body.closed { display: block; }
+body.closed #sidebar { display: none; }
+a { color: var(--link); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.skip { position: absolute; left: -999rem; z-index: 3; padding: .5rem 1rem; background: var(--card); }
+.skip:focus { left: 0; }
 
-	#header {
-		border-bottom: 2px solid darkgray
-	}
+#sidebar {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 0 1rem 1rem;
+  background: var(--card); border-right: 1px solid var(--line);
+}
+#sidebar header {
+  position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem;
+  padding: .75rem 0; background: var(--card);
+}
+h1 { margin: 0; font-size: 1.25rem; }
+#sidebar p { flex-basis: 100%; margin: 0; color: var(--soft); }
+nav ul { margin: 0 0 1rem; padding: 0; list-style: none; }
+nav li { display: flex; }
+nav a {
+  flex: 1; display: flex; justify-content: space-between; gap: .75rem; padding: .35rem .6rem;
+  border-radius: 4px; color: inherit; text-decoration: none; overflow-wrap: anywhere;
+}
+nav a:first-child { margin-left: 2rem; }
+nav a:hover, nav a[aria-current="true"] { background: var(--hover); }
+nav a[aria-current="true"] { border-left: 4px solid var(--link); padding-left: calc(.6rem - 4px); }
+.count { color: var(--soft); white-space: nowrap; }
+
+main { padding: 0 1rem 3rem; }
+/* Browsers can draw unfinished results many times while they load, which takes many seconds for a large log. */
+body:not(:has(> #end)) main { display: none; }
+.bar {
+  position: sticky; top: 0; z-index: 1; margin: 0 -1rem 1rem; padding: .75rem 1rem;
+  background: var(--page); border-bottom: 1px solid var(--line);
+}
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-height: 2rem; }
+.row + .row { margin-top: .5rem; }
+h2 { flex: 1; margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+button, input {
+  padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--card); color: inherit; font: inherit;
+}
+button { cursor: pointer; }
+.icon { flex: none; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; color: var(--soft); font-size: 1.2rem; }
+.icon svg { display: block; margin: auto; }
+button:hover { background: var(--hover); }
+button[aria-pressed="true"] { color: var(--link); }
+#filter { flex: 1; min-width: 12rem; }
+#shown { color: var(--soft); }
+
+article {
+  margin: 0 0 1rem; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 6px; content-visibility: auto; contain-intrinsic-size: auto 10rem;
+}
+.error { --accent: var(--red); }
+.warning { --accent: var(--yellow); }
+.note, .remark { --accent: var(--blue); }
+article header { padding: .75rem 1rem; }
+h3 { margin: 0; font-size: 1rem; white-space: pre-line; overflow-wrap: anywhere; }
+.severity {
+  display: inline-block; margin-right: .35rem; padding: 0 .5rem; border: 1px solid var(--accent); border-radius: 1rem;
+  color: var(--accent); font-size: .8rem;
+}
+article p { margin: .25rem 0 0; color: var(--soft); font-size: .9rem; overflow-wrap: anywhere; }
+article p b { color: var(--text); }
+article p a { margin-right: .5rem; }
+pre {
+  margin: 0; padding: .75rem 1rem; overflow-x: auto;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+article pre { border-top: 1px solid var(--line); }
+#log { scroll-margin-top: 10rem; }
+#log pre { background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.bold { font-weight: 700; }
+.c1 { color: var(--red); } .c2 { color: var(--green); } .c3 { color: var(--yellow); }
+.c4 { color: var(--blue); } .c5 { color: var(--magenta); } .c6 { color: var(--cyan); }
+
+@media (max-width: 56rem) {
+  body { display: block; }
+  #sidebar { position: static; height: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  body.open #sidebar { position: fixed; inset: 0; z-index: 2; max-height: none; border: 0; }
+  body.closed #sidebar { display: block; }
+  body.closed nav { display: none; }
+}
 </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the results</a>
+<div id="sidebar">
+<header>
+<button type="button" id="toggle" class="icon" aria-label="Checks" title="Show or hide the checks" hidden>
+<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+</button>
+<h1>clang-tidy report</h1>
+<p>1 error and 5 warnings from 6 checks, plus 2 repeats</p>
+</header>
+<nav aria-label="Checks">
+<ul>
+<li><a href="#all" title="Show the results of every check">All results <span class="count">6</span></a></li>
+<li><a href="#check-clang-analyzer-core.CallAndMessage" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.CallAndMessage.html" title="Show only clang-analyzer-core.CallAndMessage" aria-label="clang-analyzer-core.CallAndMessage 1 result">clang-analyzer-core.CallAndMessage <span class="count">1</span></a></li>
+<li><a href="#check-clang-diagnostic-unused-variable" data-docs="https://clang.llvm.org/docs/DiagnosticsReference.html#wunused-variable" title="Show only clang-diagnostic-unused-variable" aria-label="clang-diagnostic-unused-variable 1 result">clang-diagnostic-unused-variable <span class="count">1</span></a></li>
+<li><a href="#check-google-explicit-constructor" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/google/explicit-constructor.html" title="Show only google-explicit-constructor" aria-label="google-explicit-constructor 1 result">google-explicit-constructor <span class="count">1</span></a></li>
+<li><a href="#check-modernize-use-nullptr" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-nullptr.html" title="Show only modernize-use-nullptr" aria-label="modernize-use-nullptr 1 result">modernize-use-nullptr <span class="count">1</span></a></li>
+<li><a href="#check-readability-braces-around-statements" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/braces-around-statements.html" title="Show only readability-braces-around-statements" aria-label="readability-braces-around-statements 1 result">readability-braces-around-statements <span class="count">1</span></a></li>
+<li><a href="#check-readability-make-member-function-const" data-docs="https://clang.llvm.org/extra/clang-tidy/checks/readability/make-member-function-const.html" title="Show only readability-make-member-function-const" aria-label="readability-make-member-function-const 1 result">readability-make-member-function-const <span class="count">1</span></a></li>
+<li><a href="#log" title="Show the log that this report was made from">Original log</a></li>
+</ul>
+<button type="button" id="clear" hidden>Clear stars</button>
+</nav>
+</div>
+<main id="main">
+<div class="bar" id="bar" hidden>
+<div class="row">
+<h2 id="title">All results</h2>
+<a id="docs" href="https://clang.llvm.org/extra/clang-tidy/checks/list.html" target="_blank" rel="noreferrer"
+  title="Open the documentation of all checks in a new tab" aria-label="List of all checks (new tab)">List of all checks</a>
+</div>
+<div class="row" id="tools">
+<input type="search" id="filter" aria-label="Filter" placeholder="Filter by file, message or check" autocomplete="off">
+<span id="shown" role="status"></span>
+</div>
+</div>
+<article class="warning" data-checks="clang-diagnostic-unused-variable"><noscript><span id="check-clang-diagnostic-unused-variable"></span></noscript>
+<header><h3><span class="severity">warning</span> unused variable &#x27;discount&#x27;</h3>
+<p>/tmp/shop/src/<b>cart.cpp:4:7</b></p>
+<p><a href="#check-clang-diagnostic-unused-variable" title="Show only clang-diagnostic-unused-variable">clang-diagnostic-unused-variable</a></p></header>
+<pre tabindex="0">    4 |   int discount = 5;
+      |       ^~~~~~~~</pre>
+</article>
+<article class="warning" data-checks="readability-braces-around-statements"><noscript><span id="check-readability-braces-around-statements"></span></noscript>
+<header><h3><span class="severity">warning</span> statement should be inside braces</h3>
+<p>/tmp/shop/src/<b>cart.cpp:6:34</b></p>
+<p><a href="#check-readability-braces-around-statements" title="Show only readability-braces-around-statements">readability-braces-around-statements</a></p></header>
+<pre tabindex="0">    6 |   for (int i = 0; i &lt; count; ++i)
+      |                                  ^
+      |                                   {
+    7 |     sum += items[i].price();
+      |</pre>
+</article>
+<article class="warning" data-checks="google-explicit-constructor"><noscript><span id="check-google-explicit-constructor"></span></noscript>
+<header><h3><span class="severity">warning</span> single-argument constructors must be marked explicit to avoid unintentional implicit conversions</h3>
+<p>/tmp/shop/src/<b>item.h:5:3</b></p>
+<p><a href="#check-google-explicit-constructor" title="Show only google-explicit-constructor">google-explicit-constructor</a> <span>seen 2 times</span></p></header>
+<pre tabindex="0">    5 |   Item(int price) : price_(price) {}
+      |   ^
+      |   explicit</pre>
+</article>
+<article class="warning" data-checks="readability-make-member-function-const"><noscript><span id="check-readability-make-member-function-const"></span></noscript>
+<header><h3><span class="severity">warning</span> method &#x27;price&#x27; can be made const</h3>
+<p>/tmp/shop/src/<b>item.h:6:7</b></p>
+<p><a href="#check-readability-make-member-function-const" title="Show only readability-make-member-function-const">readability-make-member-function-const</a> <span>seen 2 times</span></p></header>
+<pre tabindex="0">    6 |   int price() { return price_; }
+      |       ^
+      |               const</pre>
+</article>
+<article class="warning" data-checks="modernize-use-nullptr"><noscript><span id="check-modernize-use-nullptr"></span></noscript>
+<header><h3><span class="severity">warning</span> use nullptr</h3>
+<p>/tmp/shop/src/<b>orders.cpp:4:17</b></p>
+<p><a href="#check-modernize-use-nullptr" title="Show only modernize-use-nullptr">modernize-use-nullptr</a></p></header>
+<pre tabindex="0">    4 |   Item *first = 0;
+      |                 ^
+      |                 nullptr</pre>
+</article>
+<article class="error" data-checks="clang-analyzer-core.CallAndMessage"><noscript><span id="check-clang-analyzer-core.CallAndMessage"></span></noscript>
+<header><h3><span class="severity">error</span> Called C++ object pointer is null</h3>
+<p>/tmp/shop/src/<b>orders.cpp:8:10</b></p>
+<p><a href="#check-clang-analyzer-core.CallAndMessage" title="Show only clang-analyzer-core.CallAndMessage">clang-analyzer-core.CallAndMessage</a></p></header>
+<pre tabindex="0">    8 |   return first-&gt;price();
+      |          ^~~~~
+<b>/tmp/shop/src/orders.cpp:4:3: note: </b>&#x27;first&#x27; initialized to a null pointer value
+    4 |   Item *first = 0;
+      |   ^~~~~~~~~~~
+<b>/tmp/shop/src/orders.cpp:5:7: note: </b>Assuming &#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~~~~~
+<b>/tmp/shop/src/orders.cpp:5:7: note: </b>&#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~
+<b>/tmp/shop/src/orders.cpp:5:3: note: </b>Taking false branch
+    5 |   if (count &gt; 0) {
+      |   ^
+<b>/tmp/shop/src/orders.cpp:8:10: note: </b>Called C++ object pointer is null
+    8 |   return first-&gt;price();
+      |          ^~~~~</pre>
+</article>
+<p id="none" hidden>No results to show. The original log has everything that was read.</p>
+<section id="log">
+<h2>Original log</h2>
+<pre id="log-text" tabindex="0">/tmp/shop/src/cart.cpp:4:7: warning: unused variable &#x27;discount&#x27; [clang-diagnostic-unused-variable]
+    4 |   int discount = 5;
+      |       ^~~~~~~~
+/tmp/shop/src/cart.cpp:6:34: warning: statement should be inside braces [readability-braces-around-statements]
+    6 |   for (int i = 0; i &lt; count; ++i)
+      |                                  ^
+      |                                   {
+    7 |     sum += items[i].price();
+      |                             
+/tmp/shop/src/item.h:5:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    5 |   Item(int price) : price_(price) {}
+      |   ^
+      |   explicit 
+/tmp/shop/src/item.h:6:7: warning: method &#x27;price&#x27; can be made const [readability-make-member-function-const]
+    6 |   int price() { return price_; }
+      |       ^
+      |               const
+/tmp/shop/src/item.h:5:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    5 |   Item(int price) : price_(price) {}
+      |   ^
+      |   explicit 
+/tmp/shop/src/item.h:6:7: warning: method &#x27;price&#x27; can be made const [readability-make-member-function-const]
+    6 |   int price() { return price_; }
+      |       ^
+      |               const
+/tmp/shop/src/orders.cpp:4:17: warning: use nullptr [modernize-use-nullptr]
+    4 |   Item *first = 0;
+      |                 ^
+      |                 nullptr
+/tmp/shop/src/orders.cpp:8:10: error: Called C++ object pointer is null [clang-analyzer-core.CallAndMessage,-warnings-as-errors]
+    8 |   return first-&gt;price();
+      |          ^~~~~
+/tmp/shop/src/orders.cpp:4:3: note: &#x27;first&#x27; initialized to a null pointer value
+    4 |   Item *first = 0;
+      |   ^~~~~~~~~~~
+/tmp/shop/src/orders.cpp:5:7: note: Assuming &#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~~~~~
+/tmp/shop/src/orders.cpp:5:7: note: &#x27;count&#x27; is &lt;= 0
+    5 |   if (count &gt; 0) {
+      |       ^~~~~
+/tmp/shop/src/orders.cpp:5:3: note: Taking false branch
+    5 |   if (count &gt; 0) {
+      |   ^
+/tmp/shop/src/orders.cpp:8:10: note: Called C++ object pointer is null
+    8 |   return first-&gt;price();
+      |          ^~~~~
+</pre>
+</section>
+</main>
+<div id="end"></div>
+<script>
+// Azure DevOps shows a report inside its own page, as "about:srcdoc". There, "#" links would open that page instead.
+const embedded = location.protocol === "about:";
+if (embedded) document.head.append(Object.assign(document.createElement("base"), { href: location.href }));
 
+const find = (selector) => document.querySelector(selector);
+const filter = find("#filter");
+const docs = find("#docs");
+const listOfChecks = docs.href;
+const links = [...document.querySelectorAll("nav a")].map((element) => ({
+  element,
+  hash: element.hash,
+  name: element.firstChild.textContent.trim(),
+  count: element.querySelector(".count"),
+  total: element.querySelector(".count")?.textContent,
+}));
+const all = links[0];
+const log = links[links.length - 1];
+const checks = links.slice(1, -1);
+const articles = [...document.querySelectorAll("article")].map((element) => ({
+  element,
+  checks: element.dataset.checks.split(" "),
+  text: element.querySelector("header").textContent.toLowerCase(),
+}));
+let current = all;
+
+// Stars are saved under the address of this report, so they never show up in another one.
+const storageKey = "clang-html:" + location.pathname;
+let stars = new Set();
+try {
+  stars = new Set(JSON.parse(localStorage.getItem(storageKey)));
+} catch {
+  // Storage can be blocked. Stars then last until the page is closed.
+}
+function saveStars() {
+  try {
+    if (!embedded) localStorage.setItem(storageKey, JSON.stringify([...stars])); // embedded reports share one address
+  } catch {
+    // See above.
+  }
+  show();
+}
+
+function show() {
+  // The skip link's address belongs to no view, so it keeps the current one.
+  current = links.find((link) => link.hash === location.hash) || (location.hash ? current : all);
+  const isCheck = current !== all && current !== log;
+  const words = filter.value.toLowerCase().trim().split(/\s+/);
+  const counts = new Map();
+  let visible = 0;
+  for (const article of articles) {
+    const matches = words.every((word) => article.text.includes(word));
+    const hidden = !matches || current === log || (isCheck && !article.checks.includes(current.name));
+    article.element.hidden = hidden;
+    visible += !hidden;
+    if (!matches) continue;
+    for (const name of [all.name, ...article.checks]) counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  const countOf = (link) => (counts.get(link.name) || 0).toLocaleString("en");
+  for (const link of links) {
+    link.element.setAttribute("aria-current", link === current);
+    if (link.count) link.count.textContent = countOf(link);
+  }
+  for (const check of checks) {
+    const starred = stars.has(check.name);
+    check.star.textContent = starred ? "★" : "☆";
+    check.star.setAttribute("aria-pressed", starred);
+    const results = countOf(check) === "1" ? "1 result" : countOf(check) + " results";
+    check.element.setAttribute("aria-label", check.name + " " + results);
+    check.element.parentElement.hidden = words[0] && check !== current && !counts.has(check.name);
+  }
+  find("#clear").hidden = !checks.some((check) => stars.has(check.name));
+  find("#title").textContent = current.name;
+  find("#log").hidden = current !== log;
+  find("#none").hidden = current === log || visible > 0;
+  find("#tools").hidden = current === log;
+  find("#shown").textContent = "Showing " + countOf(current) + " of " + current.total;
+  docs.href = isCheck ? current.element.dataset.docs : listOfChecks;
+  docs.textContent = isCheck ? "Documentation" : "List of all checks";
+  docs.title = "Open the documentation of " + (isCheck ? current.name : "all checks") + " in a new tab";
+  docs.setAttribute("aria-label", docs.textContent + (isCheck ? " of " + current.name : "") + " (new tab)");
+  docs.hidden = isCheck && !current.element.dataset.docs;
+}
+
+for (const check of checks) {
+  check.star = document.createElement("button");
+  check.star.className = "icon";
+  check.star.title = "Star " + check.name;
+  check.star.setAttribute("aria-label", check.star.title);
+  check.star.addEventListener("click", () => {
+    if (!stars.delete(check.name)) stars.add(check.name);
+    saveStars();
+  });
+  check.element.before(check.star);
+}
+find("#clear").addEventListener("click", () => {
+  stars.clear();
+  saveStars();
+});
+
+// The menu button is part of the list of checks, and moves to the bar while the list is closed.
+const toggle = find("#toggle");
+const narrow = matchMedia("(max-width: 56rem)");
+function setOpen(open) {
+  document.body.className = open ? "open" : "closed";
+  find(open ? "#sidebar header" : "#bar .row").prepend(toggle);
+  toggle.setAttribute("aria-expanded", open);
+  const covers = open && narrow.matches; // on a small screen, the list opens over the results
+  find("main").inert = covers;
+  find("#toggle path").setAttribute("d", covers ? "M4 4 16 16M16 4 4 16" : "M2 5h16M2 10h16M2 15h16");
+}
+toggle.addEventListener("click", () => {
+  setOpen(document.body.className === "closed");
+  toggle.focus();
+});
+addEventListener("click", ({ target }) => {
+  if (narrow.matches && target.closest('a[href^="#"]')) setOpen(false);
+});
+narrow.addEventListener("change", () => setOpen(!narrow.matches));
+
+filter.addEventListener("input", show);
+addEventListener("hashchange", () => {
+  show();
+  find("main").scrollIntoView();
+});
+find("#log h2").hidden = true;
+find("#bar").hidden = toggle.hidden = false;
+setOpen(!narrow.matches);
+show();
+</script>
+</body>
 </html>

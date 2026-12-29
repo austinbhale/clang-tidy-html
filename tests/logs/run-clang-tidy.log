@@ -1,0 +1,25 @@
+Running clang-tidy in 12 threads for 2 files out of 2 in compilation database ...
+[1/2][0.7s] C:/llvm/bin/clang-tidy.exe '-header-filter=.*' '-checks=-*,google-explicit-constructor,readability-magic-numbers' -p=. -quiet 'C:\demo\src\a.cpp'
+C:/demo/src/a.cpp:4:16: warning: 7 is a magic number; consider replacing it with a named constant [readability-magic-numbers]
+    4 |   int unused = 7;
+      |                ^
+C:/demo/src/a.cpp:8:26: warning: 10 is a magic number; consider replacing it with a named constant [readability-magic-numbers]
+    8 |   bool both = w->size_ < 10 && w->size_ > 2;
+      |                          ^
+C:/demo/src\widget.h:3:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    3 |   Widget(int size) : size_(size) {}
+      |   ^
+      |   explicit 
+C:/demo/src\widget.h:5:31: warning: 42 is a magic number; consider replacing it with a named constant [readability-magic-numbers]
+    5 |   int area() { return size_ * 42; }
+      |                               ^
+
+[2/2][0.7s] C:/llvm/bin/clang-tidy.exe '-header-filter=.*' '-checks=-*,google-explicit-constructor,readability-magic-numbers' -p=. -quiet 'C:\demo\src\b.cpp'
+C:/demo/src\widget.h:3:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    3 |   Widget(int size) : size_(size) {}
+      |   ^
+      |   explicit 
+C:/demo/src\widget.h:5:31: warning: 42 is a magic number; consider replacing it with a named constant [readability-magic-numbers]
+    5 |   int area() { return size_ * 42; }
+      |                               ^
+

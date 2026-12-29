@@ -1,0 +1,73 @@
+Build started 12/28/2026 12:11:21 PM.
+
+Project "C:\demo\demo.vcxproj" on node 1 (default targets).
+PrepareForBuild:
+  Creating directory "demo\x64\Debug\".
+  Structured output is enabled. The formatting of compiler diagnostics will reflect the error hierarchy. See https://aka.ms/cpp/structured-output for more details.
+  Creating directory "C:\demo\x64\Debug\".
+  Creating directory "demo\x64\Debug\demo.tlog\".
+InitializeBuildStatus:
+  Creating "demo\x64\Debug\demo.tlog\unsuccessfulbuild" because "AlwaysCreate" was specified.
+  Touching "demo\x64\Debug\demo.tlog\unsuccessfulbuild".
+ClCompile:
+  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\HostX86\x64\CL.exe /c /Zi /nologo /W1 /WX- /diagnostics:column /O2 /Gm- /EHsc /MD /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /std:c++17 /Fo"demo\x64\Debug\\" /Fd"C:\demo\x64\Debug\demo.pdb" /external:W1 /Gd /TP /FC /errorReport:queue a.cpp b.cpp
+  a.cpp
+  b.cpp
+  Generating Code...
+ClangTidy:
+  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe  -p="demo\x64\Debug\demo.ClangTidy" --checks="-*,readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers,modernize-use-nullptr,google-explicit-constructor,readability-braces-around-statements"  "a.cpp"
+  C:\demo\a.cpp:2:55: warning: statement should be inside braces [readability-braces-around-statements]
+      2 | template <typename T> T biggest(T a, T b) { if (a > b) return a; return b; }
+        |                                                       ^
+        |                                                        {
+  C:\demo\a.cpp:4:16: warning: 7 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+  Suppressed 2 warnings (1 NOLINT, 1 with check filters).
+      4 |   int unused = 7;
+        |                ^
+  C:\demo\a.cpp:5:12: warning: use nullptr [modernize-use-nullptr]
+      5 |   if (w == 0) return 0;
+        |            ^
+        |            nullptr
+  C:\demo\a.cpp:5:14: warning: statement should be inside braces [readability-braces-around-statements]
+      5 |   if (w == 0) return 0;
+        |              ^
+        |               {
+  C:\demo\a.cpp:7:11: warning: 1234 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers]
+      7 |   int k = 1234;
+        |           ^
+  C:\demo\a.cpp:8:26: warning: 10 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+      8 |   bool both = w->size_ < 10 && w->size_ > 2;
+        |                          ^
+  C:\demo\widget.h:3:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+      3 |   Widget(int size) : size_(size) {}
+        |   ^
+        |   explicit
+  C:\demo\widget.h:5:31: warning: 42 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+      5 |   int area() { return size_ * 42; }
+        |                               ^
+  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\Llvm\x64\bin\clang-tidy.exe  -p="demo\x64\Debug\demo.ClangTidy" --checks="-*,readability-magic-numbers,cppcoreguidelines-avoid-magic-numbers,modernize-use-nullptr,google-explicit-constructor,readability-braces-around-statements"  "b.cpp"
+  C:\demo\b.cpp:4:19: warning: statement should be inside braces [readability-braces-around-statements]
+      4 |   if (w.size_ > 3) *p = w.size_;
+        |                   ^
+        |                    {
+  C:\demo\widget.h:3:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+      3 |   Widget(int size) : size_(size) {}
+        |   ^
+        |   explicit
+  C:\demo\widget.h:5:31: warning: 42 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+      5 |   int area() { return size_ * 42; }
+        |                               ^
+Lib:
+  C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.52.37025\bin\HostX86\x64\Lib.exe /OUT:"C:\demo\x64\Debug\demo.lib" /NOLOGO /MACHINE:X64 demo\x64\Debug\a.obj
+  demo\x64\Debug\b.obj
+  demo.vcxproj -> C:\demo\x64\Debug\demo.lib
+FinalizeBuildStatus:
+  Deleting file "demo\x64\Debug\demo.tlog\unsuccessfulbuild".
+  Touching "demo\x64\Debug\demo.tlog\demo.lastbuildstate".
+Done Building Project "C:\demo\demo.vcxproj" (default targets).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.81

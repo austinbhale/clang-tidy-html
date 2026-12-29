@@ -1,0 +1,54 @@
+C:\demo\src\a.cpp:2:55: warning: statement should be inside braces [readability-braces-around-statements]
+    2 | template <typename T> T biggest(T a, T b) { if (a > b) return a; return b; }
+      |                                                       ^
+      |                                                        {
+C:\demo\src\a.cpp:4:7: warning: unused variable 'unused' [clang-diagnostic-unused-variable]
+    4 |   int unused = 7;
+      |       ^~~~~~
+C:\demo\src\a.cpp:4:16: warning: 7 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+    4 |   int unused = 7;
+      |                ^
+C:\demo\src\a.cpp:5:12: warning: use nullptr [modernize-use-nullptr]
+    5 |   if (w == 0) return 0;
+      |            ^
+      |            nullptr
+C:\demo\src\a.cpp:5:14: warning: statement should be inside braces [readability-braces-around-statements]
+    5 |   if (w == 0) return 0;
+      |              ^         
+      |               {
+C:\demo\src\a.cpp:7:11: warning: 1234 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers]
+    7 |   int k = 1234;
+      |           ^
+C:\demo\src\a.cpp:8:26: warning: 10 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+    8 |   bool both = w->size_ < 10 && w->size_ > 2;
+      |                          ^
+C:\demo\src\b.cpp:4:19: warning: statement should be inside braces [readability-braces-around-statements]
+    4 |   if (w.size_ > 3) *p = w.size_;
+      |                   ^             
+      |                    {
+C:\demo\src\b.cpp:4:23: warning: Dereference of null pointer (loaded from variable 'p') [clang-analyzer-core.NullDereference]
+    4 |   if (w.size_ > 3) *p = w.size_;
+      |                     ~ ^
+C:\demo\src\b.cpp:3:3: note: 'p' initialized to a null pointer value
+    3 |   int *p = nullptr;
+      |   ^~~~~~
+C:\demo\src\b.cpp:4:7: note: Assuming field 'size_' is > 3
+    4 |   if (w.size_ > 3) *p = w.size_;
+      |       ^~~~~~~~~~~
+C:\demo\src\b.cpp:4:3: note: Taking true branch
+    4 |   if (w.size_ > 3) *p = w.size_;
+      |   ^
+C:\demo\src\b.cpp:4:23: note: Dereference of null pointer (loaded from variable 'p')
+    4 |   if (w.size_ > 3) *p = w.size_;
+      |                     ~ ^
+C:\demo\src\widget.h:3:3: warning: single-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor]
+    3 |   Widget(int size) : size_(size) {}
+      |   ^
+      |   explicit 
+C:\demo\src\widget.h:5:7: warning: method 'area' can be made const [readability-make-member-function-const]
+    5 |   int area() { return size_ * 42; }
+      |       ^
+      |              const
+C:\demo\src\widget.h:5:31: warning: 42 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers]
+    5 |   int area() { return size_ * 42; }
+      |                               ^

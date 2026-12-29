@@ -1,0 +1,55 @@
+[1mC:\demo\src\a.cpp:2:55: [0m[0;1;35mwarning: [0m[1mstatement should be inside braces [readability-braces-around-statements][0m
+    2 | template <typename T> T biggest(T a, T b) { if (a > b) return a; return b; }[0m
+      | [0;1;32m                                                      ^
+[0m      | [0;32m                                                       {
+[0m[1mC:\demo\src\a.cpp:4:7: [0m[0;1;35mwarning: [0m[1munused variable 'unused' [clang-diagnostic-unused-variable][0m
+    4 |   int unused = 7;[0m
+      | [0;1;32m      ^~~~~~
+[0m[1mC:\demo\src\a.cpp:4:16: [0m[0;1;35mwarning: [0m[1m7 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers][0m
+    4 |   int unused = 7;[0m
+      | [0;1;32m               ^
+[0m[1mC:\demo\src\a.cpp:5:12: [0m[0;1;35mwarning: [0m[1muse nullptr [modernize-use-nullptr][0m
+    5 |   if (w == 0) return 0;[0m
+      | [0;1;32m           ^
+[0m      | [0;32m           nullptr
+[0m[1mC:\demo\src\a.cpp:5:14: [0m[0;1;35mwarning: [0m[1mstatement should be inside braces [readability-braces-around-statements][0m
+    5 |   if (w == 0) return 0;[0m
+      | [0;1;32m             ^         
+[0m      | [0;32m              {
+[0m[1mC:\demo\src\a.cpp:7:11: [0m[0;1;35mwarning: [0m[1m1234 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers][0m
+    7 |   int k = 1234;[0m
+      | [0;1;32m          ^
+[0m[1mC:\demo\src\a.cpp:8:26: [0m[0;1;35mwarning: [0m[1m10 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers][0m
+    8 |   bool both = w->size_ < 10 && w->size_ > 2;[0m
+      | [0;1;32m                         ^
+[0m[1mC:\demo\src\b.cpp:4:19: [0m[0;1;35mwarning: [0m[1mstatement should be inside braces [readability-braces-around-statements][0m
+    4 |   if (w.size_ > 3) *p = w.size_;[0m
+      | [0;1;32m                  ^             
+[0m      | [0;32m                   {
+[0m[1mC:\demo\src\b.cpp:4:23: [0m[0;1;35mwarning: [0m[1mDereference of null pointer (loaded from variable 'p') [clang-analyzer-core.NullDereference][0m
+    4 |   if (w.size_ > 3) *p = w.size_;[0m
+      | [0;1;32m                    ~ ^
+[0m[1mC:\demo\src\b.cpp:3:3: [0m[0;1;36mnote: [0m'p' initialized to a null pointer value[0m
+    3 |   int *p = nullptr;[0m
+      | [0;1;32m  ^~~~~~
+[0m[1mC:\demo\src\b.cpp:4:7: [0m[0;1;36mnote: [0mAssuming field 'size_' is > 3[0m
+    4 |   if (w.size_ > 3) *p = w.size_;[0m
+      | [0;1;32m      ^~~~~~~~~~~
+[0m[1mC:\demo\src\b.cpp:4:3: [0m[0;1;36mnote: [0mTaking true branch[0m
+    4 |   if (w.size_ > 3) *p = w.size_;[0m
+      | [0;1;32m  ^
+[0m[1mC:\demo\src\b.cpp:4:23: [0m[0;1;36mnote: [0mDereference of null pointer (loaded from variable 'p')[0m
+    4 |   if (w.size_ > 3) *p = w.size_;[0m
+      | [0;1;32m                    ~ ^
+[0m[1mC:\demo\src\widget.h:3:3: [0m[0;1;35mwarning: [0m[1msingle-argument constructors must be marked explicit to avoid unintentional implicit conversions [google-explicit-constructor][0m
+    3 |   Widget(int size) : size_(size) {}[0m
+      | [0;1;32m  ^
+[0m      | [0;32m  explicit 
+[0m[1mC:\demo\src\widget.h:5:7: [0m[0;1;35mwarning: [0m[1mmethod 'area' can be made const [readability-make-member-function-const][0m
+    5 |   int area() { return size_ * 42; }[0m
+      | [0;1;32m      ^
+[0m      | [0;32m             const
+[0m[1mC:\demo\src\widget.h:5:31: [0m[0;1;35mwarning: [0m[1m42 is a magic number; consider replacing it with a named constant [cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers][0m
+    5 |   int area() { return size_ * 42; }[0m
+      | [0;1;32m                              ^
+[0m
