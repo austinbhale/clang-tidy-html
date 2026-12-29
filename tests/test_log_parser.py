@@ -150,6 +150,12 @@ def test_every_part_of_a_warning():
                 "",
                 ["clang-diagnostic-error"],
             ),
+            "MSBuild with a number and spaces": (
+                "1>  CUSTOMBUILD : error : no input files [clang-diagnostic-error]",
+                "",
+                "",
+                ["clang-diagnostic-error"],
+            ),
             "+ in the name": (
                 "a.cpp:1:1: warning: x [clang-diagnostic-c++17-extensions]",
                 "a.cpp",

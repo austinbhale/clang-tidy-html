@@ -91,7 +91,7 @@ def read_lines(log: str) -> list[str]:
         number = NUMBER.match(line)
         if number:
             project, line = number["project"], line[number.end() :]
-            numbered = numbered or number["target"] or HEADER.match(ANSI.sub("", line))
+            numbered = numbered or number["target"] or HEADER.match(ANSI.sub("", line).strip())
         if not (number and number["target"]):
             projects[project].append(line)
     if not numbered:
