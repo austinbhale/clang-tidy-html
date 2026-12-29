@@ -189,7 +189,7 @@ def test_original_log_is_complete_and_readable():
 def test_log_text_cannot_add_markup():
     log = (
         "<img src=x>/<u>.cpp:1:1: warning: <script>alert(1)</script> $log ${checks} [misc-x]\n"
-        "  </pre></article><img src=x onerror=alert(1)>\n"
+        "    1 | </pre></article><img src=x onerror=alert(1)>\n"
         "a.cpp:1:1: warning: x [misc-'\"><img src=x>]\n"
     )
     page = Page(render(parse(log), log))

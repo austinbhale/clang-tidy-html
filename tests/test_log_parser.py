@@ -17,8 +17,15 @@ every_layout = pytest.mark.parametrize(
         "  int *p = 0;\n           ^",
         "int *p = 0;\n         ^",
         "  int *p = 0;\n\x1b[0;1;32m           ^\x1b[0m",
+        "    16> values;\n    ^",
     ],
-    ids=["clang-tidy 17", "clang-tidy 16", "clang-tidy 16 without indentation", "clang-tidy 16 in color"],
+    ids=[
+        "clang-tidy 17",
+        "clang-tidy 16",
+        "clang-tidy 16 without indentation",
+        "clang-tidy 16 in color",
+        "clang-tidy 16 with the end of a template",
+    ],
 )
 
 
@@ -122,6 +129,7 @@ def test_every_part_of_a_warning():
         for name, case in {
             "indented": (f"  {WARNING}", "/src/a.cpp", ":5:12", ["modernize-use-nullptr"]),
             "trailing spaces": (f"{WARNING}   ", "/src/a.cpp", ":5:12", ["modernize-use-nullptr"]),
+            "after progress": (f"[1/2] {WARNING}", "[1/2] /src/a.cpp", ":5:12", ["modernize-use-nullptr"]),
             "MSBuild": (
                 r"C:\my app\a.cpp(5,12): warning : use nullptr [modernize-use-nullptr] [C:\my app\a.vcxproj]",
                 r"C:\my app\a.cpp",
@@ -258,9 +266,12 @@ def test_code_that_quotes_a_warning_is_still_code(code, number, margin, fix):
     assert found.body == body
 
 
-def test_progress_in_the_middle_of_a_warning():
-    (found,) = parse(f"{WARNING}\nSuppressed 2 warnings (1 NOLINT, 1 with check filters).\n{CODE}\n")
-    assert found.body == [CODE]
+@every_layout
+@pytest.mark.parametrize("color", ["", "\x1b[0m"])  # the end of the color above is at the start of the next line
+def test_progress_in_the_middle_of_a_warning(code, color):
+    progress = f"\n{color}Suppressed 2 warnings (1 NOLINT, 1 with check filters).\n"
+    (found,) = parse(progress.join([WARNING, *code.split("\n")]))
+    assert found.body == code.split("\n")
 
 
 def test_note_without_a_location_stays_with_its_warning():
@@ -286,6 +297,13 @@ def test_message_with_a_line_break_and_no_code():
     assert found.message == "use g()\nnot h()"
 
 
+@pytest.mark.parametrize("check", ["clang-diagnostic-error", "clang-tidy-config"])
+def test_error_without_a_location_can_have_a_line_break(check):
+    (found,) = parse(f"error: from a linker\nerror: unknown value 'x\ny' [{check}]\nc++ -c a.cpp\n")
+    assert (found.path, found.message, found.checks) == ("", "unknown value 'x\ny'", [check])
+    assert found.body == []
+
+
 def test_error_without_a_location_can_follow_another_tools_warning():
     (found,) = parse(f"{GCC}\nerror: no such file or directory: 'x.cpp' [clang-diagnostic-error]\n")
     assert (found.severity, found.path, found.message) == ("error", "", "no such file or directory: 'x.cpp'")
@@ -296,8 +314,10 @@ def test_error_without_a_location_can_follow_another_tools_warning():
     ["2026-12-28T11:39:2{}.123Z ", "[2026-12-28T11:39:2{}.123Z] ", "{}>", "     {}>"],
     ids=["GitHub Actions", "Jenkins", "Visual Studio", "MSBuild"],
 )
-def test_text_added_to_every_line_is_removed(prefix):
-    (found,) = parse("\n".join(prefix.format(n) + line for n, line in enumerate([WARNING, CODE] * 2)))
+@pytest.mark.parametrize("severity", ["warning:", "\x1b[0;1;35mwarning:\x1b[0m"], ids=["plain", "in color"])
+def test_text_added_to_every_line_is_removed(severity, prefix):
+    lines = [WARNING.replace("warning:", severity), CODE] * 2
+    (found,) = parse("\n".join(prefix.format(n) + line for n, line in enumerate(lines)))
     assert (found.path, found.body, found.repeats) == ("/src/a.cpp", [CODE], 2)
 
 
@@ -322,12 +342,12 @@ def test_projects_built_at_the_same_time_are_kept_apart(code, line):
 
 def test_note_with_its_own_check_is_listed_as_a_note():
     note = "/src/a.cpp:9:9: note: inferred assignment of ID-dependent value [altera-id-dependent-backward-branch]"
-    warning, listed = parse(f"{WARNING}\n  int *p = 0;\n{note}\n  int q = p;\n")
-    assert warning.body == ["  int *p = 0;"]
+    warning, listed = parse(f"{WARNING}\n{CODE}\n{note}\n    9 |   int q = p;\n")
+    assert warning.body == [CODE]
     assert (listed.severity, listed.checks, listed.body) == (
         "note",
         ["altera-id-dependent-backward-branch"],
-        ["  int q = p;"],
+        ["    9 |   int q = p;"],
     )
 
 
@@ -353,8 +373,9 @@ def test_identical_warnings_merge_between_build_commands(code):
     assert found.repeats == 2
 
 
-def test_identical_errors_without_a_location_merge_between_build_commands():
-    (found,) = parse("".join(f"error: no input files [clang-diagnostic-error]\nc++ -c {name}.cpp\n" for name in "ab"))
+@pytest.mark.parametrize("warning", [WARNING, "error: no input files [clang-diagnostic-error]"])
+def test_identical_warnings_without_code_merge_between_build_commands(warning):
+    (found,) = parse("".join(f"{warning}\nc++ -c {name}.cpp\n" for name in "ab"))
     assert (found.body, found.repeats) == ([], 2)
 
 
@@ -373,8 +394,8 @@ def test_other_output_between_a_warning_and_its_code_is_skipped(code):
 
 
 def test_code_behind_an_unknown_prefix_is_kept():
-    (found,) = parse("\n".join(f"[tidy] {line}" for line in (WARNING, CODE, "      |            ^")))
-    assert found.body == [f"[tidy] {CODE}", "[tidy]       |            ^"]
+    (found,) = parse("\n".join(f"[tidy] {line}" for line in (WARNING, CODE, "      |            ^  ~~~")))
+    assert found.body == [f"[tidy] {CODE}", "[tidy]       |            ^  ~~~"]
 
 
 def test_same_warning_with_different_notes_does_not_merge():

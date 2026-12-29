@@ -7,8 +7,9 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-# A CI timestamp, and the number of a Visual Studio project: "2>" or, before more lines without it, "2>ClangTidy:"
-PREFIX = re.compile(r"(?:\[?\d{4}-\d\d-\d\dT\S+ )?(?: *(?P<project>\d+)>(?P<target>[^\s:]+:\s*$)?)?")
+TIMESTAMP = re.compile(r"^\[?\d{4}-\d\d-\d\dT\S+ ")  # CI logs can have one in front of every line
+# Visual Studio's number of a project: "2>" or, in front of more lines without it, "     2>ClangTidy:"
+NUMBER = re.compile(r"(?P<project>\d+|[ \d]{5}\d)>(?P<target>[^\s:]+:\s*$)?")
 HEADER = re.compile(
     r"(?:(?P<path>(?!// |\| ).+?)(?P<position>:\d+(?::\d+)?|\(\d+(?:,\d+)*\)) ?: "  # "// " and "| " start code
     r"|[A-Z]+ : )?"  # MSBuild prints "EXEC : " or "CUSTOMBUILD : " when there is no location
@@ -41,31 +42,33 @@ def parse(log: str) -> list[Diagnostic]:
     """Return clang-tidy's diagnostics in printed order, with identical ones merged."""
     found = []
     current = None  # the diagnostic that the next lines belong to
-    lines = read_lines(log)
+    lines = [line for line in read_lines(log) if not is_progress(line)]
     texts = [PROJECT.sub("", ANSI.sub("", line).strip()) for line in lines]
     code = [CODE.match(text) or CARET.match(below) for text, below in zip(texts, [*texts[1:], ""])] + [None]
-    no_code = not any(code)  # an unknown prefix on every line may be hiding it, so all text is kept
+    # An unknown prefix on every line hides the code, but not the "^" at the end of a line. Then all text is kept.
+    hidden_code = not any(code) and any(text.rstrip("~ ").endswith("^") for text in texts)
     for n, (line, text) in enumerate(zip(lines, texts)):
         rest, checks = split_checks(text)
         header = None if code[n] else HEADER.match(text)
         unnamed = current and not current.checks  # its message goes on in the next line, or another tool printed it
-        if unnamed and header and not header["path"] and (not checks or code[n + 1]):
+        if unnamed and current.path and header and not header["path"] and (not checks or code[n + 1]):
             header = None  # the next line of that message, because a new error without a location has no code below
         note = header and header["severity"] == "note" and not has_own_check(checks, current)
-        if header and not note and (checks or header["path"]):
+        if header and not note:
             message, _ = split_checks(header["message"])
             current = Diagnostic(header["severity"], header["path"] or "", header["position"] or "", message, checks)
             if checks:
                 found.append(current)
             continue
-        if current is None or not text or PROGRESS.match(text):
+        if current is None or not text:
             continue
 
         if unnamed:
             if code[n] or note:
                 current = None  # the message is over, and clang-tidy would have named the check
-            # Other output can end in "[i]" or "[OK]", so a name without a hyphen only counts right above the code.
-            elif checks and ("-" in checks[0] or code[n + 1]):
+            # Other output can end in "[i]" or "[some-page]". A name without a hyphen only counts right above the code,
+            # and without a location, only the names of clang and clang-tidy themselves count.
+            elif checks and (("-" in checks[0] or code[n + 1]) if current.path else checks[0].startswith("clang-")):
                 current.message = "\n".join([current.message, *current.body, rest]).rstrip()
                 current.checks, current.body = checks, []
                 found.append(current)
@@ -73,7 +76,7 @@ def parse(log: str) -> list[Diagnostic]:
                 current.body.append(text)
             continue
         fix = CARET.match(texts[n - 1]) and is_fix(*lines[n - 2 : n + 1])
-        if code[n] or CARET.match(text) or fix or text.startswith("|") or note or (no_code and current.path):
+        if code[n] or CARET.match(text) or fix or text.startswith("|") or note or hidden_code:
             current.body.append(line.rstrip())
         elif current.body:
             current = None  # nothing else belongs to a warning, but there can be other output above its code
@@ -82,13 +85,24 @@ def parse(log: str) -> list[Diagnostic]:
 
 def read_lines(log: str) -> list[str]:
     """Visual Studio builds several projects at the same time and mixes their lines, so put them back in order."""
-    projects, project = defaultdict(list), None
-    for line in log.split("\n"):
-        prefix = PREFIX.match(line)
-        project = prefix["project"] or project
-        if not prefix["target"]:
-            projects[project].append(line[prefix.end() :])
+    lines = [TIMESTAMP.sub("", line) for line in log.split("\n")]
+    projects, project, numbered = defaultdict(list), None, False
+    for line in lines:
+        number = NUMBER.match(line)
+        if number:
+            project, line = number["project"], line[number.end() :]
+            numbered = numbered or number["target"] or HEADER.match(ANSI.sub("", line))
+        if not (number and number["target"]):
+            projects[project].append(line)
+    if not numbered:
+        return lines  # in other logs, "1>" is code
     return [line for lines in projects.values() for line in lines]
+
+
+def is_progress(line: str) -> bool:
+    """Status lines can be anywhere, even between a warning and its code."""
+    text = ANSI.sub("", line).strip()
+    return bool(PROGRESS.match(text) and not HEADER.match(text))
 
 
 def split_checks(message: str) -> tuple[str, list[str]]:
